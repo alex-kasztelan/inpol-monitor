@@ -10,6 +10,17 @@ Zautomatyzowany system monitoringu polskiego portalu rządowego (inpol.mazowieck
 - **[Interakcje systemu](docs/pl/system-interactions/SYSTEM_INTERACTIONS.md)** — uwierzytelnianie, ekstrakcja danych, przechowywanie, wykrywanie zmian, powiadomienia, interfejs webowy, lokalizacja, obsługa błędów, konfiguracja, przepływy Harmonogramu zadań
 - **[Indeks dokumentacji](docs/README.md)** — cała dokumentacja w 4 językach (EN/PL/RU/UA)
 
+
+## Proces monitorowania
+
+<div align="center">
+  <sub>Rysunek: Sposób działania systemu Inpol Monitor na urządzeniach</sub>
+</div>
+
+<div align="center">
+  <img src="assets/images/monitoring-diagram.svg" alt="Schemat procesu monitorowania w systemie Inpol Monitor" width="800"/>
+</div>
+
 ## Przegląd
 
 Inpol Monitor śledzi sprawy imigracyjne na wielu kontach, aby wykrywać wszelkie zmiany statusów, dokumentów, pytań lub terminów — dzięki czemu użytkownik nigdy nie przegapi ważnej aktualizacji.
@@ -157,6 +168,10 @@ Pełny przewodnik konfiguracji, zarządzania i usuwania znajdziesz w [SCHEDULING
    - Porównywanie dwóch migawek obok siebie
    - Wyświetlanie wszystkich 7 pól pytania z podświetlaniem zmian na poziomie pól
    - Obsługa tłumaczeń (EN, PL, UA, RU)
+
+   ## Wsparcie
+
+   Jeśli chcesz pomóc w uruchomieniu rozwiązania na swoim serwisie, wyślij prośbę na adres `inpol.monitor@gmail.com` z informacjami o swoim przypadku użycia. Chętnie pomożemy Ci z konfiguracją i uruchomieniem!
 
 ## Struktura projektu
 
@@ -377,7 +392,8 @@ W przypadku pytań, problemów lub sugestii:
 4. Przetestuj ręczne uruchomienie (`python -m src.orchestrator`)
 5. Sprawdź Podgląd zdarzeń systemu Windows, jeśli używasz Harmonogramu zadań
 
-Twoje wsparcie dla rozwoju tego narzędzia jest bardzo doceniane - <a href="https://www.paypal.com/donate/?business=8JF7EPW5NWEJL&no_recurring=0&item_name=As+a+passionate+supporter+of+efficient+project+mgmt%2C+I%27ve+been+dedicated+to+creating+tools%2C+that+streamline+reporting+processes&currency_code=EUR" target="_blank">Przekaż darowiznę</a><br/>
+Twoje wsparcie dla rozwoju tego narzędzia jest bardzo doceniane - <a href="https://buycoffee.to/inpol-monitor" target="_blank">Przekaż darowiznę</a><br/>
+
 
 Jeśli narzędzie jest przydatne, rozważ wsparcie jego dalszego rozwoju. Z chęcią poznam wszelkie pomysły i sugestie dotyczące ulepszania rozwiązania.<br/>
 

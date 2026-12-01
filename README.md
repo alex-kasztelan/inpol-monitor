@@ -10,6 +10,16 @@ Automated monitoring system for the Polish government portal (inpol.mazowieckie.
 - **[System Interactions](docs/en/system-interactions/SYSTEM_INTERACTIONS.md)** — authentication, data extraction, storage, change detection, notifications, web UI, localization, error handling, configuration, Task Scheduler flows
 - **[Docs Index](docs/README.md)** — all documentation in 4 languages (EN/PL/RU/UA)
 
+## Monitoring Workflow
+
+<div align="center">
+  <sub>Figure: How Inpol Monitor works across devices</sub>
+</div>
+
+<div align="center">
+  <img src="assets/images/monitoring-diagram.svg" alt="Inpol Monitor Workflow Diagram" width="800"/>
+</div>
+
 ## Overview
 
 Inpol Monitor tracks immigration cases across multiple accounts to detect any changes to statuses, documents, questions, or deadlines — so the user never misses important updates.
@@ -157,6 +167,10 @@ See [SCHEDULING.md](SCHEDULING.md) for the full setup, management, and removal g
    - Compare two snapshots side-by-side
    - Display all 7 question fields with field-level change highlighting
    - Translation support (EN, PL, UA, RU)
+
+## Support
+
+If you would like assistance in setting up the solution on your devices, please send a request to `inpol.monitor@gmail.com` with details about your use case. We would be happy to help you with the configuration and setup!
 
 ## Project Structure
 
@@ -377,7 +391,7 @@ For issues, questions, or feature requests:
 4. Test manual execution (`python -m src.orchestrator`)
 5. Check Windows Event Viewer if using Task Scheduler
 
-Your support for the development of this tool is greatly appreciated - <a href="https://www.paypal.com/donate/?business=8JF7EPW5NWEJL&no_recurring=0&item_name=As+a+passionate+supporter+of+efficient+project+mgmt%2C+I%27ve+been+dedicated+to+creating+tools%2C+that+streamline+reporting+processes&currency_code=EUR" target="_blank">Donate</a><br/>
+Your support for the development of this tool is greatly appreciated - <a href="https://buycoffee.to/inpol-monitor" target="_blank">Make a donation</a><br/>
 
 If you find the tool useful, please consider contributing to its further improvement. I welcome any ideas or suggestions for enhancing the solution.<br/>
 

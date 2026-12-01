@@ -1,0 +1,110 @@
+<svg width="800" height="400" viewBox="0 0 800 400" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="800" height="400" fill="#fafafa"/>
+  
+  <!-- Inpol Website (top-right) - bigger with building -->
+  <rect x="590" y="10" width="190" height="220" fill="#fff8e1" stroke="#f57c00" stroke-width="3" rx="8"/>
+  <text x="685" y="50" text-anchor="middle" font-family="Arial" font-size="16" font-weight="bold" fill="#e65100">🏛️ Inpol Portal</text>
+  <text x="685" y="72" text-anchor="middle" font-family="Arial" font-size="12" fill="#bf360c">Government Website</text>
+  <!-- Building icon -->
+  <rect x="640" y="125" width="90" height="40" fill="#fff3e0" stroke="#f57c00" stroke-width="2"/>
+  <rect x="650" y="135" width="15" height="30" fill="#f57c00"/>
+  <rect x="670" y="135" width="15" height="30" fill="#f57c00"/>
+  <rect x="690" y="135" width="15" height="30" fill="#f57c00"/>
+  <rect x="710" y="135" width="15" height="30" fill="#f57c00"/>
+  <polygon points="640,125 685,105 730,125" fill="#fff3e0" stroke="#f57c00" stroke-width="2"/>
+  
+  <!-- Mobile Phone (top-left) -->
+  <rect x="20" y="10" width="160" height="120" fill="#e3f2fd" stroke="#1976d2" stroke-width="2" rx="8"/>
+  <text x="100" y="42" text-anchor="middle" font-family="Arial" font-size="15" font-weight="bold" fill="#0d47a1">📱 Mobile Phone</text>
+  <rect x="35" y="55" width="130" height="60" fill="#fff" stroke="#1976d2" stroke-width="1.5" rx="4"/>
+  <text x="90" y="90" text-anchor="middle" font-family="Arial" font-size="12" fill="#1565c0">💬 Telegram App</text>
+  
+  <!-- PC/Server (center) - big container, 50% taller towards bottom -->
+  <rect x="220" y="10" width="310" height="330" fill="#f1f8e9" stroke="#388e3c" stroke-width="3" rx="8"/>
+  <text x="375" y="42" text-anchor="middle" font-family="Arial" font-size="15" font-weight="bold" fill="#2e7d32">🖥️ PC/Server</text>
+  <!-- Python Code -->
+  <rect x="240" y="60" width="270" height="55" fill="#fffde7" stroke="#f57f17" stroke-width="1.5" rx="4"/>
+  <text x="375" y="92" text-anchor="middle" font-family="Arial" font-size="13" fill="#f57f17">🐍 Python Code</text>
+  <!-- Schedule -->
+  <rect x="240" y="160" width="270" height="55" fill="#fffde7" stroke="#f57f17" stroke-width="1.5" rx="4"/>
+  <text x="375" y="192" text-anchor="middle" font-family="Arial" font-size="13" fill="#f57f17">⏰ Schedule</text>
+  <!-- Web App -->
+  <rect x="240" y="260" width="270" height="55" fill="#e8f5e9" stroke="#388e3c" stroke-width="1.5" rx="4"/>
+  <text x="375" y="292" text-anchor="middle" font-family="Arial" font-size="13" fill="#2e7d32">🌐 Web App (Flask)</text>
+  
+  <!-- Database / Storage (new space at bottom) -->
+  <!-- 
+  <rect x="240" y="260" width="270" height="55" fill="#e8eaf6" stroke="#3f51b5" stroke-width="1.5" rx="4"/>
+  <text x="375" y="292" text-anchor="middle" font-family="Arial" font-size="13" fill="#3f51b5">💾 SQLite Database</text>
+  -->
+  <!-- Arrow Web App -> Database (Stores) -->
+   <!--
+  <path d="M 375 245 L 375 260" fill="none" stroke="#3f51b5" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="355" y="250" text-anchor="middle" font-family="Arial" font-size="10" fill="#3f51b5">Stores</text>
+  -->
+  
+  <!-- Logs (new space at bottom) -->
+   <!--
+  <rect x="240" y="325" width="270" height="55" fill="#f3e5f5" stroke="#8e24aa" stroke-width="1.5" rx="4"/>
+  <text x="375" y="357" text-anchor="middle" font-family="Arial" font-size="13" fill="#8e24aa">📝 Logs and JSON</text>
+  -->
+  <!-- Arrow Database -> Logs -->
+  <!-- 
+  <path d="M 375 315 L 375 325" fill="none" stroke="#8e24aa" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="355" y="318" text-anchor="middle" font-family="Arial" font-size="10" fill="#8e24aa">Logs</text>
+  -->
+
+  <!-- User Mailbox (bottom-left) -->
+  <rect x="20" y="250" width="160" height="120" fill="#f3e5f5" stroke="#8e24aa" stroke-width="2" rx="8"/>
+  <text x="90" y="282" text-anchor="middle" font-family="Arial" font-size="15" font-weight="bold" fill="#6a1b9a">📧 Email Inbox</text>
+  <rect x="40" y="300" width="120" height="55" fill="#fff" stroke="#8e24aa" stroke-width="1.5" rx="4"/>
+  <text x="95" y="332" text-anchor="middle" font-family="Arial" font-size="12" fill="#7b1fa2">📬 SMTP Email</text>
+  
+  <!-- Arrows -->
+  <!-- Arrow Python Code -> Inpol Portal (HTTP Requests) -->
+  <path d="M 475 60 Q 545 20 590 60" fill="none" stroke="#f57c00" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="530" y="30" text-anchor="middle" font-family="Arial" font-size="12" fill="#f57c00">Authenticates</text>
+  
+  <!-- Inpol Portal -> Python Code (Case Data) -->
+  <path d="M 590 115 Q 545 160 475 115" fill="none" stroke="#388e3c" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="560" y="155" text-anchor="middle" font-family="Arial" font-size="12" fill="#388e3c">Receives Case Data</text>
+  
+  <!-- Arrow Python Code -> Web App (Snapshots) -->
+  <path d="M 445 115 L 445 260" fill="none" stroke="#388e3c" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="385" y="242" text-anchor="middle" font-family="Arial" font-size="10" fill="#388e3c">Saves Data Snapshots</text>
+  
+  <!-- Arrow Schedule -> PythonCode (Invokes )-->
+  <path d="M 350 160 L 350 115" fill="none" stroke="#388e3c" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <text x="300" y="150" text-anchor="middle" font-family="Arial" font-size="10" fill="#388e3c">Runs by schedule</text>
+ 
+  
+  <!-- Arrow Python Code -> Telegram App (Telegram Bot) -->
+  <path d="M 240 92 Q 190 195 95 95" fill="none" stroke="#0277bd" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrowhead2)"/>
+  <text x="155" y="155" text-anchor="middle" font-family="Arial" font-size="10" fill="#2e7d32">Sends msg to Bot</text>
+  
+  <!-- Arrow Python Code -> Email Inbox (SMTP Email) -->
+  <path d="M 240 100 Q 190 250 140 300" fill="none" stroke="#8e24aa" stroke-width="2" stroke-dasharray="5,5" marker-end="url(#arrowhead2)"/>
+  <text x="165" y="210" text-anchor="middle" font-family="Arial" font-size="10" fill="#8e24aa">Sends Email</text>
+  
+  <!-- Arrow Mobile Phone -> Telegram App (Uses) -->
+  <!-- 
+  <path d="M 110 62 L 110 55" fill="none" stroke="#1976d2" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+  -->
+  
+  <!-- Arrow markers -->
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#f57c00"/>
+    </marker>
+    <marker id="arrowhead2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#0277bd"/>
+    </marker>
+    <marker id="arrowhead3" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#388e3c"/>
+    </marker>
+    <marker id="arrowhead4" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#8e24aa"/>
+    </marker>
+  </defs>
+</svg>
