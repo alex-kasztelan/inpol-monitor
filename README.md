@@ -4,6 +4,11 @@ Automated monitoring system for the Polish government portal (inpol.mazowieckie.
 
 **Languages:** [English](README.md) | [Русский](README.ru.md) | [Українська](README.ua.md) | [Polski](README.pl.md)
 
+**Important:** The solution DO NOT MAKE ANY CHANGE to the data at government web site, it JUST READS the CASE's data. It only fetches case data from the Inpol portal — no modifications are made to stored records.
+
+- The tool exclusively reads case data from `inpol.mazowieckie.pl`. It does not alter, delete, or modify any submitted documents or statuses.
+- All historical case's data snapshots remain immutable INSERT-only entries in SQLite.
+
 ## Documentation
 
 - **[Architecture Diagrams](docs/en/architecture/ARCHITECTURE.md)** — component diagram, check cycle sequence, change detection detail, web UI flow, data flow, deployment architecture, architectural patterns
