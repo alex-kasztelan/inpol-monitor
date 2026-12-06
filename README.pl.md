@@ -4,6 +4,14 @@ Zautomatyzowany system monitoringu polskiego portalu rządowego (inpol.mazowieck
 
 **Języki:** [English](README.md) | [Русский](README.ru.md) | [Українська](README.ua.md) | [Polski](README.pl.md)
 
+**Ważne:** Narzędzie działa w trybie tylko do odczytu. Pobiera dane spraw z rządowego portalu Inpol i nie wprowadza żadnych zmian w zapisanych tam danych.
+
+- Narzędzie odczytuje dane spraw wyłącznie z portalu `inpol.mazowieckie.pl`. Nie zmienia ani nie usuwa złożonych dokumentów i nie modyfikuje statusów spraw.
+- Wszystkie historyczne migawki danych spraw są przechowywane w SQLite jako niezmienne rekordy. Można je jedynie dodawać za pomocą operacji `INSERT`.
+
+**Odpowiedzialne korzystanie:** 
+Używaj Inpol Monitor wyłącznie do rutynowego monitorowania spraw w trybie tylko do odczytu. Nie używaj narzędzia do atakowania portalu Inpol ani zakłócania jego działania, w tym do przeprowadzania ataków DoS lub DDoS, ani do celowego zwiększania obciążenia portalu. Nie modyfikuj narzędzia w celu dodawania, edytowania lub usuwania danych w portalu. Zachowuj odstępy między sprawdzeniami, unikaj ponawiania zapytań w krótkich odstępach i nie wysyłaj serii kilkudziesięciu lub kilkuset zapytań w krótkim czasie, na przykład w ciągu od jednej do piętnastu minut.
+
 ## Dokumentacja
 
 - **[Diagramy architektury](docs/pl/architecture/ARCHITECTURE.md)** — diagram komponentów, sekwencja cyklu sprawdzania, szczegóły wykrywania zmian, przepływ interfejsu webowego, przepływ danych, architektura wdrożenia, wzorce architektoniczne
