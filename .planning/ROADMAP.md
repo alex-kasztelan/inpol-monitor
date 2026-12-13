@@ -295,6 +295,34 @@
 
 ---
 
+## Phase 13: Donation Support (COMPLETED)
+
+**Goal**: Add donation integration — a "Donate" button in the web UI plus a localized donation footer appended to every Telegram and email notification
+
+**Scope**:
+- DONATION_URL configuration setting (.env.example + get_donation_url())
+- Donation.Button and Donation.Footer localization keys in en.json, pl.json, ru.json, ua.json
+- Donate button rendered in web navbar via injected donation_url context
+- Donation footer appended to Telegram messages (localized via NOTIFICATION_LANGUAGE)
+- Donation footer appended to email messages (change + error formatters)
+
+**Plans:** 1/1 plans complete
+
+**Plan list:**
+- [x] 13-01-PLAN.md — Donation URL setting, l10n keys, web button, notification footers (DON-01, DON-02, DON-03, DON-04, DON-05)
+
+**Artifacts:**
+- `src/config.py` — `get_donation_url()`
+- `en.json`, `pl.json`, `ru.json`, `ua.json` — `Donation.Button` / `Donation.Footer` keys
+- `src/web/__init__.py` + `src/web/templates/base.html` — Donate button in navbar
+- `src/notifier.py` — `_append_donation_footer` (+ `_get_donation_footer`)
+- `src/email_notifier.py` — `_get_donation_footer_html`
+- `tests/test_donation.py` — 10 tests
+
+**Test Results:** 10 tests passing
+
+---
+
 ## Future Milestones
 
 ### M2: Enhancements (Backlog)
@@ -321,9 +349,10 @@
 | Phase 10: Email Notifications | Complete | 11 tests | Email fallback for notifications |
 | Phase 11: Web Application | Complete | - | Flask web app for snapshot viewing and comparison |
 | Phase 12: Enhanced Question Comparison | Verified | 7 tests | Field-level question comparison with translations |
+| Phase 13: Donation Support | Complete | 10 tests | Donation URL setting, localized footer, web Donate button |
 
-**Total: 162 tests passing**
+**Total: 193 tests passing**
 
 ---
 
-*Last updated: 2026-07-09 - Phases 03, 05, 12 verified*
+*Last updated: 2026-12-13 - Phase 13 donation support complete*
