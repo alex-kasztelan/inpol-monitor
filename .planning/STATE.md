@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: complete
-last_updated: "2026-12-06T17:28:27.591Z"
+last_updated: "2026-12-13T17:28:27.591Z"
 progress:
-  total_phases: 12
-  completed_phases: 12
-  total_plans: 18
-  completed_plans: 18
+  total_phases: 13
+  completed_phases: 13
+  total_plans: 19
+  completed_plans: 19
   percent: 100
 ---
 
@@ -18,16 +18,16 @@ progress:
 
 **Core Value**: Reliable, timely detection of any changes to immigration case statuses, documents, questions, or deadlines — so the user never misses an important update.
 
-**Current Focus**: Phase 12 complete - Enhanced question comparison
+**Current Focus**: Phase 13 complete - Donation support
 
 ## Current Position
 
-Phase: 12 (enhanced-question-comparison) — COMPLETE
+Phase: 13 (donation-support) — COMPLETE
 Plan: 1 of 1
 **Milestone**: M1 (Initial Development)
 **Phase**: complete
 **Plan**: complete
-**Status**: All 12 phases complete — Core functionality delivered including web UI, comparison, and field-level question diff
+**Status**: All 13 phases complete — Core functionality delivered including web UI, comparison, field-level question diff, and donation support
 
 ## Recent Fixes (Apr 2026)
 
@@ -38,11 +38,12 @@ Plan: 1 of 1
 - Question status now shows translated label ("Waiting for an answer", "Answer")
 - Added web app favicon
 - Phase 12 (enhanced-question-comparison): field-level diff detection, all 7 question fields rendered in UI with localization keys
+- Phase 13 (donation-support): DONATION_URL setting, localized donation footer on every Telegram/email notification, Donate button in web navbar
 
 ## Progress
 
 ```
-Phase Progress: [████████████████████████████████████████████████████] 100% (all 12 phases complete)
+Phase Progress: [████████████████████████████████████████████████████] 100% (all 13 phases complete)
 ```
 
 ## Test Summary
@@ -67,6 +68,7 @@ Phase Progress: [█████████████████████
 | 10 - Email Notifications | 11 | ✓ Pass |
 | 11 - Web Application | - | ✓ Complete |
 | 12 - Enhanced Question Comparison | 7 | ✓ Pass |
+| 13 - Donation Support | 10 | ✓ Pass |
 
 ## Recent Decisions
 
@@ -95,6 +97,7 @@ Phase Progress: [█████████████████████
 | V-05 (Phase 08): Manual verification checklist | Completed |
 | D-31 (Phase 10): Email fallback | Email sent when Telegram fails |
 | D-32 (Phase 10): Lazy email init | Email notifier init with error handling |
+| D-33 (Phase 13): Donation footer text localized per NOTIFICATION_LANGUAGE; DONATION_URL setting with {url} placeholder substitution | Notification footer language follows setting; link text localized |
 
 ## Completed Deliverables
 
@@ -111,6 +114,7 @@ Phase Progress: [█████████████████████
 | 10 | src/email_notifier.py | Email notifications with SMTP fallback |
 | 11 | src/web/ (__init__, __main__, auth, routes, templates/, static/) | Flask web app: dashboard, snapshot compare, filters, sortable columns |
 | 12 | src/web/routes.py, src/web/templates/compare.html, en.json, tests/test_comparison.py | Field-level question diff + localized comparison labels |
+| 13 | src/config.py (get_donation_url), src/notifier.py, src/email_notifier.py, src/web/__init__.py, src/web/templates/base.html, en/pl/ru/ua.json, tests/test_donation.py | DONATION_URL setting, localized donation footer on notifications, Donate button in web navbar |
 
 ## Known Issues
 
@@ -132,10 +136,10 @@ Phase Progress: [█████████████████████
 
 ## Session Continuity
 
-**Last verified**: 2026-12-06 (all 12 phases verified complete)
+**Last verified**: 2026-12-13 (all 13 phases verified complete)
 **All core functionality**: Implemented, tested, and validated
 **End-to-end flow**: Fully operational with comprehensive validation
 
 --- 
 
-*Updated: 2026-12-06 - All 12 phases complete*
+*Updated: 2026-12-13 - Phase 13 Donation Support complete*

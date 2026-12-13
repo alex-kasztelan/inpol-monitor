@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from dotenv import load_dotenv
 from src.models import Change, ChangeType
 from src.storage import SnapshotRepository
-from src.config import get_email_enabled, get_smtp_config, get_authorized_telegram_users
+from src.config import get_email_enabled, get_smtp_config, get_authorized_telegram_users, get_donation_url
 from src.email_notifier import EmailNotifier
 
 try:
@@ -53,6 +53,30 @@ def _tn(key: str, default: str = None) -> str:
     if _USE_L10N:
         return _t(key, default, language=get_notification_language())
     return default or key
+
+
+def _get_donation_footer() -> str:
+    """Build localized donation footer for notifications.
+
+    Returns:
+        Footer text in notification language with {url} substituted
+        with DONATION_URL setting.
+    """
+    donation_url = get_donation_url()
+    footer_text = _tn(
+        "Donation.Footer",
+        "If you find the tool useful, please consider contributing to its further improvement. "
+        "I welcome any ideas or suggestions for enhancing the solution. "
+        "Your support for the development of this tool is greatly appreciated - "
+        "<a href='{url}'>Make a donation</a>",
+    )
+    return "\n\n" + footer_text.replace("{url}", donation_url)
+
+
+def _append_donation_footer(message: str) -> str:
+    """Append donation footer to a notification message."""
+    return message + _get_donation_footer()
+
 
 # Store env values in a dict for easier mocking in tests
 _env_values = {}
@@ -623,7 +647,7 @@ class TelegramNotifier(ChangeNotifier):
 
         message += f"\nCase ID: {case_id}\n"
 
-        return message
+        return _append_donation_footer(message)
 
     def _build_single_message(self, cases: List[CaseInfo]) -> str:
         """Build a single combined notification message for all cases.
@@ -698,7 +722,7 @@ class TelegramNotifier(ChangeNotifier):
 
             message += "\n"
 
-        return message
+        return _append_donation_footer(message)
 
     def _build_error_message(self, account_id: str, case_id: str, error: Exception, error_type: str) -> str:
         """Build plain text error notification message.
@@ -718,7 +742,7 @@ class TelegramNotifier(ChangeNotifier):
         message += f"Time: {datetime.utcnow().isoformat()}\n"
         message += f"{_tn('Cases.Signature', 'Case ID')}: {case_id}"
 
-        return message
+        return _append_donation_footer(message)
 
     def _send_fallback_email(self, cases: List[CaseInfo], error: str = "") -> None:
         """Send email fallback when Telegram fails.

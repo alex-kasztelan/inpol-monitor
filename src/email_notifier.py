@@ -23,6 +23,44 @@ except ImportError:
 logger = logging.getLogger(__name__)
 
 
+def _get_notification_language() -> str:
+    """Get language for notifications (separate from web UI language)."""
+    return os.getenv("NOTIFICATION_LANGUAGE", "en")
+
+
+def _get_donation_footer_html() -> str:
+    """Build localized donation footer HTML for emails.
+
+    Returns:
+        Footer HTML in notification language with {url} substituted
+        with DONATION_URL setting.
+    """
+    # Import here to avoid circular imports
+    try:
+        from src.config import get_donation_url
+    except ImportError:
+        get_donation_url = lambda: "https://buycoffee.to/inpol-monitor/"
+
+    donation_url = get_donation_url()
+    if _USE_L10N:
+        footer_text = _t(
+            "Donation.Footer",
+            "If you find the tool useful, please consider contributing to its further improvement. "
+            "I welcome any ideas or suggestions for enhancing the solution. "
+            "Your support for the development of this tool is greatly appreciated - "
+            "<a href='{url}'>Make a donation</a>",
+            language=_get_notification_language(),
+        )
+    else:
+        footer_text = (
+            "If you find the tool useful, please consider contributing to its further improvement. "
+            "I welcome any ideas or suggestions for enhancing the solution. "
+            "Your support for the development of this tool is greatly appreciated - "
+            "<a href='{url}'>Make a donation</a>"
+        )
+    return "<hr><p style=\"color: #666; font-size: 12px;\">" + footer_text.replace("{url}", donation_url) + "</p>"
+
+
 def t(key, default=None):
     """Translation wrapper that uses NOTIFICATION_LANGUAGE env var."""
     lang = os.getenv('NOTIFICATION_LANGUAGE', 'en')
@@ -226,7 +264,7 @@ Accounts: {", ".join(account_logins)}
 
         html_content += """</ul>
 <p>---
-Inpol Monitor</p>
+Inpol Monitor</p>""" + _get_donation_footer_html() + """
 </body>
 </html>"""
 
@@ -246,7 +284,7 @@ Inpol Monitor</p>
 <p><strong>Error Type:</strong> {html.escape(error_type)}</p>
 <p><strong>Case ID:</strong> {html.escape(case_id)}</p>
 <p><strong>Account:</strong> {html.escape(account_id)}</p>
-<p><strong>Message:</strong> {html.escape(error_message)}</p>
+<p><strong>Message:</strong> {html.escape(error_message)}</p>""" + _get_donation_footer_html() + """
 <p>---
 Inpol Monitor</p>
 </body>
