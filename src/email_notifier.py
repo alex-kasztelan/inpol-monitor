@@ -182,6 +182,31 @@ Accounts: {", ".join(account_logins)}
 
         return self._send_email(subject, full_html)
 
+    def send_access_notice(self, text: str) -> bool:
+        """Send a plain access notice email.
+
+        Args:
+            text: Notice text to include in the email body
+
+        Returns:
+            True if email sent successfully, False otherwise
+        """
+        if not self.enabled:
+            logger.debug("Email notifications disabled, skipping")
+            return False
+
+        if not self._validate_config():
+            logger.error("Email configuration incomplete")
+            return False
+
+        body = (
+            "<html>\n<body>\n"
+            f"<p>{html.escape(text)}</p>"
+            + _get_donation_footer_html()
+            + "\n</body>\n</html>"
+        )
+        return self._send_email("Inpol Monitor notice", body)
+
     def send_error_notification(
         self,
         account_id: str,

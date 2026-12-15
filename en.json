@@ -743,7 +743,8 @@
       "CheckFailed": "Check Failed",
       "ErrorType": "Error Type",
       "Message": "Message"
-    }
+    },
+    "AccessNotice": "Something is wrong with accessing the Inpol resource, please try in 10 minutes again"
   },
   "Web": {
     "Nav": {

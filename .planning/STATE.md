@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: complete
-last_updated: "2026-12-13T17:28:27.591Z"
+last_updated: "2026-12-15T17:28:27.591Z"
 progress:
-  total_phases: 13
-  completed_phases: 13
-  total_plans: 19
-  completed_plans: 19
+  total_phases: 14
+  completed_phases: 14
+  total_plans: 20
+  completed_plans: 20
   percent: 100
 ---
 
@@ -18,16 +18,16 @@ progress:
 
 **Core Value**: Reliable, timely detection of any changes to immigration case statuses, documents, questions, or deadlines — so the user never misses an important update.
 
-**Current Focus**: Phase 13 complete - Donation support
+**Current Focus**: Phase 14 complete - Pre-authentication cooldown guard
 
 ## Current Position
 
-Phase: 13 (donation-support) — COMPLETE
+Phase: 14 (pre-auth-cooldown) — COMPLETE
 Plan: 1 of 1
 **Milestone**: M1 (Initial Development)
 **Phase**: complete
 **Plan**: complete
-**Status**: All 13 phases complete — Core functionality delivered including web UI, comparison, field-level question diff, and donation support
+**Status**: All 14 phases complete — Core functionality delivered including web UI, comparison, field-level question diff, donation support, and rate-limited run guard
 
 ## Recent Fixes (Apr 2026)
 
@@ -39,11 +39,12 @@ Plan: 1 of 1
 - Added web app favicon
 - Phase 12 (enhanced-question-comparison): field-level diff detection, all 7 question fields rendered in UI with localization keys
 - Phase 13 (donation-support): DONATION_URL setting, localized donation footer on every Telegram/email notification, Donate button in web navbar
+- Phase 14 (pre-auth-cooldown): sync-window guard before authentication (checkpoint on first successful auth, SQLite meta), localized access notice on blocked runs
 
 ## Progress
 
 ```
-Phase Progress: [████████████████████████████████████████████████████] 100% (all 13 phases complete)
+Phase Progress: [████████████████████████████████████████████████████] 100% (all 14 phases complete)
 ```
 
 ## Test Summary
@@ -69,6 +70,7 @@ Phase Progress: [█████████████████████
 | 11 - Web Application | - | ✓ Complete |
 | 12 - Enhanced Question Comparison | 7 | ✓ Pass |
 | 13 - Donation Support | 10 | ✓ Pass |
+| 14 - Pre-Auth Cooldown Guard | 17 | ✓ Pass |
 
 ## Recent Decisions
 
@@ -98,6 +100,7 @@ Phase Progress: [█████████████████████
 | D-31 (Phase 10): Email fallback | Email sent when Telegram fails |
 | D-32 (Phase 10): Lazy email init | Email notifier init with error handling |
 | D-33 (Phase 13): Donation footer text localized per NOTIFICATION_LANGUAGE; DONATION_URL setting with {url} placeholder substitution | Notification footer language follows setting; link text localized |
+| D-34 (Phase 14): Cooldown keyed to first successful authentication, checkpoint written mid-loop pre-scrape in SQLite meta; interval hidden by light obfuscation only | Blocked runs never authenticate; case outcomes cannot affect the window; see adr/2026-12-15 |
 
 ## Completed Deliverables
 
@@ -115,6 +118,7 @@ Phase Progress: [█████████████████████
 | 11 | src/web/ (__init__, __main__, auth, routes, templates/, static/) | Flask web app: dashboard, snapshot compare, filters, sortable columns |
 | 12 | src/web/routes.py, src/web/templates/compare.html, en.json, tests/test_comparison.py | Field-level question diff + localized comparison labels |
 | 13 | src/config.py (get_donation_url), src/notifier.py, src/email_notifier.py, src/web/__init__.py, src/web/templates/base.html, en/pl/ru/ua.json, tests/test_donation.py | DONATION_URL setting, localized donation footer on notifications, Donate button in web navbar |
+| 14 | src/storage.py (meta table), src/config.py (get_sync_window), src/orchestrator.py (guard + checkpoint), src/notifier.py, src/email_notifier.py (send_access_notice), en/pl/ru/ua.json (Notification.AccessNotice), tests/test_orchestrator_guard.py | Pre-authentication cooldown guard: no auth within window since last successful authentication; localized access notice on blocked runs |
 
 ## Known Issues
 
@@ -136,10 +140,10 @@ Phase Progress: [█████████████████████
 
 ## Session Continuity
 
-**Last verified**: 2026-12-13 (all 13 phases verified complete)
+**Last verified**: 2026-12-15 (all 14 phases verified complete)
 **All core functionality**: Implemented, tested, and validated
 **End-to-end flow**: Fully operational with comprehensive validation
 
 --- 
 
-*Updated: 2026-12-13 - Phase 13 Donation Support complete*
+*Updated: 2026-12-15 - Phase 14 Pre-Authentication Cooldown Guard complete*
