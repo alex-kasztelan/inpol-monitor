@@ -230,3 +230,32 @@ def get_smtp_config() -> Dict[str, Any]:
         "from_addr": os.getenv("EMAIL_FROM", ""),
         "to_addr": os.getenv("EMAIL_TO", ""),
     }
+
+
+def get_donation_url() -> str:
+    """Get donation URL from environment variable.
+
+    Returns:
+        Donation URL from DONATION_URL env var, or default
+        ``https://buycoffee.to/inpol-monitor/`` if not set.
+    """
+    return os.getenv("DONATION_URL", "https://buycoffee.to/inpol-monitor/")
+
+
+def get_sync_window() -> int:
+    """Return the session sync window in seconds.
+
+    The value can be overridden through the APP_SYNC_WINDOW environment
+    variable; invalid or non-positive values fall back to the default.
+
+    Returns:
+        Sync window length in seconds
+    """
+    raw = os.getenv("APP_SYNC_WINDOW", "")
+    try:
+        value = int(raw)
+    except (TypeError, ValueError):
+        value = 0
+    if value > 0:
+        return value
+    return int.from_bytes(bytes((0x01, 0x2C)), "big")

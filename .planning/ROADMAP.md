@@ -295,6 +295,63 @@
 
 ---
 
+## Phase 13: Donation Support (COMPLETED)
+
+**Goal**: Add donation integration — a "Donate" button in the web UI plus a localized donation footer appended to every Telegram and email notification
+
+**Scope**:
+- DONATION_URL configuration setting (.env.example + get_donation_url())
+- Donation.Button and Donation.Footer localization keys in en.json, pl.json, ru.json, ua.json
+- Donate button rendered in web navbar via injected donation_url context
+- Donation footer appended to Telegram messages (localized via NOTIFICATION_LANGUAGE)
+- Donation footer appended to email messages (change + error formatters)
+
+**Plans:** 1/1 plans complete
+
+**Plan list:**
+- [x] 13-01-PLAN.md — Donation URL setting, l10n keys, web button, notification footers (DON-01, DON-02, DON-03, DON-04, DON-05)
+
+**Artifacts:**
+- `src/config.py` — `get_donation_url()`
+- `en.json`, `pl.json`, `ru.json`, `ua.json` — `Donation.Button` / `Donation.Footer` keys
+- `src/web/__init__.py` + `src/web/templates/base.html` — Donate button in navbar
+- `src/notifier.py` — `_append_donation_footer` (+ `_get_donation_footer`)
+- `src/email_notifier.py` — `_get_donation_footer_html`
+- `tests/test_donation.py` — 10 tests
+
+**Test Results:** 10 tests passing
+
+---
+
+## Phase 14: Pre-Authentication Cooldown Guard (COMPLETED)
+
+**Goal**: Prevent re-running the checker (and re-authenticating against the portal) more often than a short minimum window since the last successful authentication — without OS-specific mechanisms
+
+**Scope**:
+- Guard evaluated once at `run_check()` entry, before any authentication call
+- Checkpoint (`checkpoint.v1`, UTC) persisted in SQLite `meta` table; written immediately after the first successful authentication, mid-loop; remaining accounts in the same run proceed unchecked
+- First try (no DB / no checkpoint) → full flow allowed
+- Case-fetch outcomes do not affect the window; failed authentication does not write a checkpoint
+- Blocked runs send a localized access notice ("Something is wrong with accessing the Inpol resource, please try in 10 minutes again") over enabled channels (Telegram and/or email) instead of the standard notification
+- Interval value not plainly visible in source (runtime-assembled default, neutral naming — obfuscation only, see D-34)
+
+**Plans:** 1/1 plans complete
+
+**Plan list:**
+- [x] 14-01-PLAN.md — Meta storage, sync-window helper, pre-auth guard, access notice (RATE-01..04)
+
+**Artifacts:**
+- `src/storage.py` — `meta` table, `get_meta()` / `set_meta()`
+- `src/config.py` — `get_sync_window()`
+- `src/orchestrator.py` — `_sync_window_elapsed()`, entry guard, mid-loop checkpoint
+- `src/notifier.py` / `src/email_notifier.py` — `send_access_notice()`
+- `en.json`, `pl.json`, `ru.json`, `ua.json` — `Notification.AccessNotice`
+- `tests/test_orchestrator_guard.py` — 17 tests
+
+**Test Results:** 17 tests passing
+
+---
+
 ## Future Milestones
 
 ### M2: Enhancements (Backlog)
@@ -321,9 +378,11 @@
 | Phase 10: Email Notifications | Complete | 11 tests | Email fallback for notifications |
 | Phase 11: Web Application | Complete | - | Flask web app for snapshot viewing and comparison |
 | Phase 12: Enhanced Question Comparison | Verified | 7 tests | Field-level question comparison with translations |
+| Phase 13: Donation Support | Complete | 10 tests | Donation URL setting, localized footer, web Donate button |
+| Phase 14: Pre-Auth Cooldown Guard | Complete | 17 tests | Sync-window guard before authentication, checkpoint on first successful auth |
 
-**Total: 162 tests passing**
+**Total: 210 tests passing**
 
 ---
 
-*Last updated: 2026-07-09 - Phases 03, 05, 12 verified*
+*Last updated: 2026-12-15 - Phase 14 pre-authentication cooldown guard complete*

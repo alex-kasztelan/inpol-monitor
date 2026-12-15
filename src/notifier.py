@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from dotenv import load_dotenv
 from src.models import Change, ChangeType
 from src.storage import SnapshotRepository
-from src.config import get_email_enabled, get_smtp_config, get_authorized_telegram_users
+from src.config import get_email_enabled, get_smtp_config, get_authorized_telegram_users, get_donation_url
 from src.email_notifier import EmailNotifier
 
 try:
@@ -53,6 +53,30 @@ def _tn(key: str, default: str = None) -> str:
     if _USE_L10N:
         return _t(key, default, language=get_notification_language())
     return default or key
+
+
+def _get_donation_footer() -> str:
+    """Build localized donation footer for notifications.
+
+    Returns:
+        Footer text in notification language with {url} substituted
+        with DONATION_URL setting.
+    """
+    donation_url = get_donation_url()
+    footer_text = _tn(
+        "Donation.Footer",
+        "If you find the tool useful, please consider contributing to its further improvement. "
+        "I welcome any ideas or suggestions for enhancing the solution. "
+        "Your support for the development of this tool is greatly appreciated - "
+        "<a href='{url}'>Make a donation</a>",
+    )
+    return "\n\n" + footer_text.replace("{url}", donation_url)
+
+
+def _append_donation_footer(message: str) -> str:
+    """Append donation footer to a notification message."""
+    return message + _get_donation_footer()
+
 
 # Store env values in a dict for easier mocking in tests
 _env_values = {}
@@ -560,6 +584,68 @@ class TelegramNotifier(ChangeNotifier):
             else:
                 logger.info(f"Error email notification sent for case {case_id}")
 
+    def send_access_notice(self) -> None:
+        """Send the localized access notice over the enabled channels.
+
+        Sends to all authorized Telegram users; additionally sends an email
+        when email notifications are enabled.
+        """
+        text = _tn(
+            'Notification.AccessNotice',
+            "Something is wrong with accessing the Inpol resource, please try in 10 minutes again",
+        )
+        message = _append_donation_footer(text)
+
+        # Store message for testing
+        self._messages_sent.append({
+            "type": "access_notice",
+            "message": message
+        })
+
+        # Send to Telegram - all authorized users
+        target_users = get_authorized_telegram_users()
+        if not target_users:
+            target_users = [get_env("TELEGRAM_USER_ID", "1234567890")]
+
+        from aiogram.enums import ParseMode
+        import asyncio
+
+        results = []
+        for user_id in target_users:
+            try:
+                chat_id = _resolve_chat_id(user_id)
+                results.append((user_id, chat_id, None))
+            except Exception as e:
+                results.append((user_id, None, e))
+
+        if not isinstance(self.bot, MockBot):
+            async def _send_all():
+                for user_id, chat_id, err in results:
+                    if err:
+                        logger.error(f"Failed to send to {user_id}: {err}")
+                        continue
+                    try:
+                        await self.bot.send_message(chat_id=chat_id, text=message, parse_mode=ParseMode.HTML)
+                        logger.info(f"Access notice sent to user {user_id}")
+                    except Exception as e:
+                        logger.error(f"Failed to send access notice to {user_id}: {e}")
+
+            asyncio.run(_send_all())
+        else:
+            for user_id, chat_id, err in results:
+                if err:
+                    logger.error(f"Failed to send to {user_id}: {err}")
+                    continue
+                try:
+                    self.bot.send_message(chat_id=chat_id, text=message, parse_mode="HTML")
+                    logger.info(f"Access notice sent to user {user_id}")
+                except Exception as e:
+                    logger.error(f"Failed to send access notice to {user_id}: {e}")
+
+        # Send email when enabled
+        if self.email_enabled and self.email_notifier:
+            self.email_notifier.send_access_notice(text)
+
     def _build_change_message(self, account_id: str, case_id: str, changes: List[Change], total_changes: int, case_type: str = "", person_first: str = "", status: str = "") -> str:
         """Build HTML change notification message.
 
@@ -623,7 +709,7 @@ class TelegramNotifier(ChangeNotifier):
 
         message += f"\nCase ID: {case_id}\n"
 
-        return message
+        return _append_donation_footer(message)
 
     def _build_single_message(self, cases: List[CaseInfo]) -> str:
         """Build a single combined notification message for all cases.
@@ -698,7 +784,7 @@ class TelegramNotifier(ChangeNotifier):
 
             message += "\n"
 
-        return message
+        return _append_donation_footer(message)
 
     def _build_error_message(self, account_id: str, case_id: str, error: Exception, error_type: str) -> str:
         """Build plain text error notification message.
@@ -718,7 +804,7 @@ class TelegramNotifier(ChangeNotifier):
         message += f"Time: {datetime.utcnow().isoformat()}\n"
         message += f"{_tn('Cases.Signature', 'Case ID')}: {case_id}"
 
-        return message
+        return _append_donation_footer(message)
 
     def _send_fallback_email(self, cases: List[CaseInfo], error: str = "") -> None:
         """Send email fallback when Telegram fails.

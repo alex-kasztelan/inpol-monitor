@@ -734,7 +734,8 @@
       "CheckFailed": "Sprawdzanie nie powiodło się",
       "ErrorType": "Typ błędu",
       "Message": "Komunikat"
-    }
+    },
+    "AccessNotice": "Coś jest nie tak z dostępem do zasobu Inpol, spróbuj ponownie za 10 minut"
   },
   "Web": {
     "Nav": {
@@ -753,7 +754,7 @@
       "InvalidCredentials": "Nieprawidłowa nazwa użytkownika lub hasło.",
       "PleaseEnter": "Wprowadź nazwę użytkownika i hasło."
     },
-"Index": {
+    "Index": {
       "Title": "Zdjęcia sprawy",
       "Filter": "Filtruj zdjęcia",
       "ApplyFilters": "Zastosuj filtry",
@@ -764,7 +765,7 @@
       "BackToSnapshots": "Powrót do zdjęć",
       "Snapshots": "zdjęć(cie)"
     },
-"Compare": {
+    "Compare": {
       "Title": "Porównanie zdjęć",
       "ShowChangesOnly": "Pokaż tylko zmiany",
       "Earlier": "Wcześniejsze zdjęcie",
@@ -795,5 +796,9 @@
       "AllSources": "-- Wszystkie źródła --",
       "NoResults": "Brak wyników"
     }
+  },
+  "Donation": {
+    "Button": "Darowizna",
+    "Footer": "Jeśli uważasz, że narzędzie jest przydatne, rozważ wsparcie jego dalszego rozwoju. Mile widziane są wszelkie pomysły i sugestie dotyczące udoskonalenia rozwiązania. Wsparcie dla rozwoju tego narzędzia jest bardzo doceniane - <a href='{url}'>Ofiarować</a>"
   }
 }

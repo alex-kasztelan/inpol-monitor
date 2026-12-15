@@ -37,10 +37,11 @@ def create_app():
                 return _tr(key, default, language=lang)
             except Exception:
                 return default or key
-        
+
         return dict(
             t=t,
             lang=lang,
+            donation_url=os.getenv("DONATION_URL", "https://buycoffee.to/inpol-monitor/"),
             languages=[
                 ('en', 'English'),
                 ('pl', 'Polski'),

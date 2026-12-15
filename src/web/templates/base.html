@@ -26,7 +26,7 @@
                     </li>
                     <li class="nav-item">
                         <form method="POST" action="{{ url_for('web.set_language') }}" class="d-flex">
-                            <select name="language" class="form-select form-select-sm bg-light text-dark border-0" 
+                            <select name="language" class="form-select form-select-sm bg-light text-dark border-0"
                                     onchange="this.form.submit()" style="width: 120px;">
                                 <option value="en" {% if session.get('language') == 'en' %}selected{% endif %}>English</option>
                                 <option value="pl" {% if session.get('language') == 'pl' %}selected{% endif %}>Polski</option>
@@ -35,6 +35,11 @@
                             </select>
                         </form>
                     </li>
+                    {% if donation_url %}
+                    <li class="nav-item">
+                        <a class="nav-link text-secondary" href="{{ donation_url }}" target="_blank" rel="noopener">{{ t('Donation.Button', 'Donate') }}</a>
+                    </li>
+                    {% endif %}
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url_for('web.logout') }}">{{ t('Web.Nav.Logout', 'Logout') }}</a>
                     </li>
