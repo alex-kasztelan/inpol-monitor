@@ -59,6 +59,46 @@ class DatabaseMixin:
             cursor.execute("CREATE INDEX IF NOT EXISTS idx_timestamp ON snapshots(timestamp)")
             cursor.execute("CREATE INDEX IF NOT EXISTS idx_account_endpoint ON snapshots(account_id, endpoint_type)")
 
+            # Create meta table for small key/value state
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS meta (
+                    key TEXT PRIMARY KEY,
+                    value TEXT NOT NULL
+                )
+            """)
+
+            conn.commit()
+
+    def get_meta(self, key: str) -> Optional[str]:
+        """Get a value from the meta table.
+
+        Args:
+            key: Meta key to look up
+
+        Returns:
+            Stored value, or None if the key is absent
+        """
+        with self._get_connection() as conn:
+            row = conn.execute(
+                "SELECT value FROM meta WHERE key = ?", (key,)
+            ).fetchone()
+            return row[0] if row else None
+
+    def set_meta(self, key: str, value: str) -> None:
+        """Store a value in the meta table, replacing any existing one.
+
+        Args:
+            key: Meta key to store under
+            value: Value to store
+        """
+        with self._get_connection() as conn:
+            conn.execute(
+                """
+                INSERT INTO meta (key, value) VALUES (?, ?)
+                ON CONFLICT(key) DO UPDATE SET value = excluded.value
+                """,
+                (key, value),
+            )
             conn.commit()
 
 

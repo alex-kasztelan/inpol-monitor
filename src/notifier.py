@@ -584,6 +584,68 @@ class TelegramNotifier(ChangeNotifier):
             else:
                 logger.info(f"Error email notification sent for case {case_id}")
 
+    def send_access_notice(self) -> None:
+        """Send the localized access notice over the enabled channels.
+
+        Sends to all authorized Telegram users; additionally sends an email
+        when email notifications are enabled.
+        """
+        text = _tn(
+            'Notification.AccessNotice',
+            "Something is wrong with accessing the Inpol resource, please try in 10 minutes again",
+        )
+        message = _append_donation_footer(text)
+
+        # Store message for testing
+        self._messages_sent.append({
+            "type": "access_notice",
+            "message": message
+        })
+
+        # Send to Telegram - all authorized users
+        target_users = get_authorized_telegram_users()
+        if not target_users:
+            target_users = [get_env("TELEGRAM_USER_ID", "1234567890")]
+
+        from aiogram.enums import ParseMode
+        import asyncio
+
+        results = []
+        for user_id in target_users:
+            try:
+                chat_id = _resolve_chat_id(user_id)
+                results.append((user_id, chat_id, None))
+            except Exception as e:
+                results.append((user_id, None, e))
+
+        if not isinstance(self.bot, MockBot):
+            async def _send_all():
+                for user_id, chat_id, err in results:
+                    if err:
+                        logger.error(f"Failed to send to {user_id}: {err}")
+                        continue
+                    try:
+                        await self.bot.send_message(chat_id=chat_id, text=message, parse_mode=ParseMode.HTML)
+                        logger.info(f"Access notice sent to user {user_id}")
+                    except Exception as e:
+                        logger.error(f"Failed to send access notice to {user_id}: {e}")
+
+            asyncio.run(_send_all())
+        else:
+            for user_id, chat_id, err in results:
+                if err:
+                    logger.error(f"Failed to send to {user_id}: {err}")
+                    continue
+                try:
+                    self.bot.send_message(chat_id=chat_id, text=message, parse_mode="HTML")
+                    logger.info(f"Access notice sent to user {user_id}")
+                except Exception as e:
+                    logger.error(f"Failed to send access notice to {user_id}: {e}")
+
+        # Send email when enabled
+        if self.email_enabled and self.email_notifier:
+            self.email_notifier.send_access_notice(text)
+
     def _build_change_message(self, account_id: str, case_id: str, changes: List[Change], total_changes: int, case_type: str = "", person_first: str = "", status: str = "") -> str:
         """Build HTML change notification message.
 
