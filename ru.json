@@ -632,7 +632,8 @@
       "ErrorType": "Тип ошибки",
       "Message": "Сообщение"
     },
-    "AccessNotice": "Что-то не так с доступом к ресурсу Inpol, попробуйте снова через 10 минут"
+    "AccessNotice": "Что-то не так с доступом к ресурсу Inpol, попробуйте снова через 10 минут",
+    "Congratulations": "Congratulations!!! you have got a decision!"
   },
   "Web": {
     "Nav": {
