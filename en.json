@@ -744,7 +744,8 @@
       "ErrorType": "Error Type",
       "Message": "Message"
     },
-    "AccessNotice": "Something is wrong with accessing the Inpol resource, please try in 10 minutes again"
+    "AccessNotice": "Something is wrong with accessing the Inpol resource, please try in 10 minutes again",
+    "Congratulations": "Congratulations!!! you have got a decision!"
   },
   "Web": {
     "Nav": {
