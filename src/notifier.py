@@ -663,6 +663,21 @@ class TelegramNotifier(ChangeNotifier):
         Returns:
             Formatted HTML message string
         """
+        # Congratulations on decision: if any STATUS change targets 10/11/12
+        decision_ids = ('10', '11', '12')
+        has_decision = any(
+            change.type == ChangeType.STATUS and change.new_value in decision_ids
+            for change in changes
+        )
+        if has_decision:
+            congrats = _tn(
+                "Notification.Congratulations",
+                "Congratulations!!! you have got a decision!",
+            )
+            message = congrats + "\n\n"
+        else:
+            message = ""
+
         def format_dt(value):
             if not value:
                 return ""
@@ -679,8 +694,9 @@ class TelegramNotifier(ChangeNotifier):
         if person_html:
             header_parts.append(person_html)
         header = " / ".join(header_parts)
-        
-        message = f"{header} Changes Detected in {account_id} account\n"
+
+        if not message:
+            message = f"{header} Changes Detected in {account_id} account\n"
         message += f"-----------------------------------\n"
         message += f"Summary: {total_changes} change(s)\n\n"
         message += f"Case Details:\n"
@@ -721,7 +737,25 @@ class TelegramNotifier(ChangeNotifier):
             Formatted message string
         """
         from src.models import QUESTION_TITLES, QUESTION_STATUSES
-        
+
+        # Congratulations on decision: if any case has STATUS change to 10/11/12
+        decision_ids = ('10', '11', '12')
+        has_decision = any(
+            any(
+                change.type == ChangeType.STATUS and change.new_value in decision_ids
+                for change in case.changes
+            )
+            for case in cases
+        )
+        if has_decision:
+            congrats = _tn(
+                "Notification.Congratulations",
+                "Congratulations!!! you have got a decision!",
+            )
+            message = congrats + "\n\n"
+        else:
+            message = ""
+
         def format_dt(value):
             if not value:
                 return ""
@@ -735,7 +769,8 @@ class TelegramNotifier(ChangeNotifier):
         def get_question_status_label(status_id):
             return QUESTION_STATUSES.get(str(status_id), f"Unknown ({status_id})")
         
-        message = "Summary:\n"
+        if not message:
+            message = "Summary:\n"
 
         for case in cases:
             account_display = case.account_login if case.account_login else case.account_id

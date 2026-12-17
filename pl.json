@@ -735,7 +735,8 @@
       "ErrorType": "Typ błędu",
       "Message": "Komunikat"
     },
-    "AccessNotice": "Coś jest nie tak z dostępem do zasobu Inpol, spróbuj ponownie za 10 minut"
+    "AccessNotice": "Coś jest nie tak z dostępem do zasobu Inpol, spróbuj ponownie za 10 minut",
+    "Congratulations": "Congratulations!!! you have got a decision!"
   },
   "Web": {
     "Nav": {
