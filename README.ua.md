@@ -401,7 +401,7 @@ JSON_LOGGING_ENABLED=true
 4. Протестуйте ручний запуск (`python -m src.orchestrator`)
 5. Перевірте Журнал подій Windows, якщо використовуєте Планувальник завдань
 
-Ваша підтримка розвитку цього інструменту дуже цінується - <a href="https://buycoffee.to/inpol-monitor" target="_blank">Пожертвувати</a><br/>
+Ваша підтримка розвитку цього інструменту дуже цінується <a href="https://buycoffee.to/inpol-monitor" target="_blank"><img src="https://buycoffee.to/static/img/share/share-button-primary--en.png" style="width: 140px; height: 30px" alt="Buy a coffee for inpol-monitor at buycoffee.to"></a>
 
 Якщо вам корисний цей інструмент, будь ласка, розгляньте можливість участі в його подальшому вдосконаленні. Я буду радий будь-яким ідеям та пропозиціям щодо покращення рішення.<br/>
 
