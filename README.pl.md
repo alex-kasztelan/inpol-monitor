@@ -400,7 +400,7 @@ W przypadku pytań, problemów lub sugestii:
 4. Przetestuj ręczne uruchomienie (`python -m src.orchestrator`)
 5. Sprawdź Podgląd zdarzeń systemu Windows, jeśli używasz Harmonogramu zadań
 
-Twoje wsparcie dla rozwoju tego narzędzia jest bardzo doceniane - <a href="https://buycoffee.to/inpol-monitor" target="_blank">Przekaż darowiznę</a><br/>
+Twoje wsparcie dla rozwoju tego narzędzia jest bardzo doceniane <a href="https://buycoffee.to/inpol-monitor" target="_blank"><img src="https://buycoffee.to/static/img/share/share-button-primary--en.png" style="width: 140px; height: 30px" alt="Buy a coffee for inpol-monitor at buycoffee.to"></a>
 
 
 Jeśli narzędzie jest przydatne, rozważ wsparcie jego dalszego rozwoju. Z chęcią poznam wszelkie pomysły i sugestie dotyczące ulepszania rozwiązania.<br/>
