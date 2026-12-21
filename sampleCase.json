@@ -1,0 +1,27 @@
+{
+  "signature": "TEST-CASE",
+  "status": "4",
+  "decisionDate": "2026-04-27T00:00:00Z",
+  "creationDate": "2025-09-14T12:13:50.9893713Z",
+  "updatedAt": "2026-03-23T12:07:21.6910163Z",
+  "relatedDocs": [
+    {
+      "id": "DOC-001",
+      "name": "Certification.pdf"
+    },
+    {
+      "id": "DOC-002",
+      "name": "Decision.pdf"
+    }
+  ],
+  "timelineEvents": [
+    {
+      "eventType": "CASE_CREATED",
+      "date": "2025-09-14T12:13:50.9893713Z"
+    },
+    {
+      "eventType": "STATUS_CHANGED",
+      "date": "2026-03-23T12:07:21.6910163Z"
+    }
+  ]
+}

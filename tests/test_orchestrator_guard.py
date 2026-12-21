@@ -208,7 +208,10 @@ class TestGuard:
 
         _run_check(storage, auth_side_effect=auth)
         auth_events = [i for i, e in enumerate(events) if e[0] == "auth"]
-        meta_events = [i for i, e in enumerate(events) if e[0] == "set_meta"]
+        meta_events = [
+            i for i, e in enumerate(events)
+            if e == ("set_meta", "checkpoint.v1")
+        ]
         assert len(auth_events) == 2  # both accounts authenticated in this run
         assert len(meta_events) == 1  # checkpoint written exactly once
         assert auth_events[0] < meta_events[0] < auth_events[1]

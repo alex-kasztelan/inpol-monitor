@@ -94,6 +94,10 @@ class TestOrchestratorRunCheck:
 
                 # Second run - patch sync window to 1 second so aged checkpoint passes
                 with patch("src.orchestrator.get_sync_window", return_value=1):
+                    storage.set_meta(
+                        "checkpoint.v1",
+                        (datetime.now(timezone.utc) - timedelta(seconds=2)).isoformat(),
+                    )
                     result = run_check()
                     assert storage.get_meta("runs") == "2"
 
