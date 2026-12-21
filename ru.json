@@ -1,4 +1,4 @@
-{
+﻿{
   "Cases": {
     "Title": "Список дел",
     "New": "Подать новую заявку",
@@ -633,7 +633,8 @@
       "Message": "Сообщение"
     },
     "AccessNotice": "Что-то не так с доступом к ресурсу Inpol, попробуйте снова через 10 минут",
-    "Congratulations": "Congratulations!!! you have got a decision!"
+    "Congratulations": "Congratulations!!! you have got a decision!",
+    "RunsLabel": "Orchestrator runs:"
   },
   "Web": {
     "Nav": {

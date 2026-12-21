@@ -317,8 +317,8 @@ Accounts: {", ".join(account_logins)}
 
         html_content = f"""<html>
 <body>
-<h2>Inpol Case Update</h2>
-{congrats_html}<p><strong>Case ID:</strong> {html.escape(case_id)}</p>
+{congrats_html}<h2>Inpol Case Update</h2>
+<p><strong>Case ID:</strong> {html.escape(case_id)}</p>
 <p><strong>Account:</strong> {html.escape(account_id)}</p>
 <p><strong>Type:</strong> {html.escape(case_type)}</p>
 <p><strong>Status:</strong> {html.escape(status)} - {html.escape(status_label)}</p>
