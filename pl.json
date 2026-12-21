@@ -736,8 +736,8 @@
       "Message": "Komunikat"
     },
     "AccessNotice": "Coś jest nie tak z dostępem do zasobu Inpol, spróbuj ponownie za 10 minut",
-    "Congratulations": "Congratulations!!! you have got a decision!",
-    "RunsLabel": "Orchestrator runs:"
+    "Congratulations": "Gratulacje!!! Otrzymałeś decyzję!",
+    "RunsLabel": "Program sprawdzający został uruchomiony:"
   },
   "Web": {
     "Nav": {
