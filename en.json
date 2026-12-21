@@ -810,6 +810,6 @@
   },
   "Donation": {
     "Button": "Donate",
-    "Footer": "If you find the tool useful, please consider contributing to its further improvement. I welcome any ideas or suggestions for enhancing the solution. Your support for the development of this tool is greatly appreciated - <a href=\"https://buycoffee.to/inpol-monitor\" target=\"_blank\"><img src=\"https://buycoffee.to/static/img/share/share-button-white--en.png\" style=\"width: 135px; height: 30px\" alt=\"Buy a coffee for inpol-monitor at buycoffee.to\"></a>"
+    "Footer": "If you find the tool useful, please consider contributing to its further improvement. I welcome any ideas or suggestions for enhancing the solution. Your support for the development of this tool is greatly appreciated - <a href=\"{url}\" target=\"_blank\"><img src=\"https://buycoffee.to/static/img/share/share-button-white--en.png\" style=\"width: 135px; height: 30px\" alt=\"Buy a coffee for inpol-monitor at buycoffee.to\"></a>"
   }
 }

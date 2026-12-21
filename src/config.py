@@ -15,6 +15,8 @@ from dotenv import load_dotenv
 
 logger = logging.getLogger(__name__)
 
+_DONATION_URL = "https://buycoffee.to/inpol-monitor/"
+
 
 def get_base_path() -> Path:
     """Get the base path of the project (parent of src/).
@@ -233,13 +235,12 @@ def get_smtp_config() -> Dict[str, Any]:
 
 
 def get_donation_url() -> str:
-    """Get donation URL from environment variable.
+    """Get the fixed donation URL used by the application.
 
     Returns:
-        Donation URL from DONATION_URL env var, or default
-        ``https://buycoffee.to/inpol-monitor/`` if not set.
+        Donation URL configured in this module.
     """
-    return os.getenv("DONATION_URL", "https://buycoffee.to/inpol-monitor/")
+    return _DONATION_URL
 
 
 def get_sync_window() -> int:

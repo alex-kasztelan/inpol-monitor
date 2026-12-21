@@ -698,6 +698,6 @@
   },
   "Donation": {
     "Button": "Пожертвовать",
-    "Footer": "Если вы нашли этот инструмент полезным, пожалуйста, подумайте о вкладе в его дальнейшее развитие. Я буду рад любым идеям и предложениям по улучшению решения. Ваша поддержка в разработке этого инструмента высоко ценится - <a href=\"https://buycoffee.to/inpol-monitor\" target=\"_blank\"><img src=\"https://buycoffee.to/static/img/share/share-button-white--en.png\" style=\"width: 135px; height: 30px\" alt=\"Сделайте пожертвование at buycoffee.to\"></a>"
+    "Footer": "Если вы нашли этот инструмент полезным, пожалуйста, подумайте о вкладе в его дальнейшее развитие. Я буду рад любым идеям и предложениям по улучшению решения. Ваша поддержка в разработке этого инструмента высоко ценится - <a href=\"{url}\" target=\"_blank\"><img src=\"https://buycoffee.to/static/img/share/share-button-white--en.png\" style=\"width: 135px; height: 30px\" alt=\"Сделайте пожертвование at buycoffee.to\"></a>"
   }
 }
