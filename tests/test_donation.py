@@ -45,8 +45,12 @@ class TestDonationL10n:
             assert data["Donation"]["Button"].strip(), f"{lang}.json Donation.Button is empty"
             assert "{url}" in data["Donation"]["Footer"], f"{lang}.json Donation.Footer missing placeholder"
             # Footer should contain a hyperlink (link text is localized per language)
-            assert "<a href=" in data["Donation"]["Footer"], f"{lang}.json Donation.Footer missing anchor tag"
-            assert "</a>" in data["Donation"]["Footer"], f"{lang}.json Donation.Footer missing closing anchor"
+            footer = data["Donation"]["Footer"]
+            assert '<a href="{url}">' in footer, f"{lang}.json Donation.Footer missing plain anchor tag"
+            assert "</a>" in footer, f"{lang}.json Donation.Footer missing closing anchor"
+            assert "<img" not in footer, f"{lang}.json Donation.Footer must not contain image markup"
+            assert "target=" not in footer, f"{lang}.json Donation.Footer must not contain target attribute"
+            assert "style=" not in footer, f"{lang}.json Donation.Footer must not contain inline styles"
 
 
 # ---------------------------------------------------------------------------
@@ -87,24 +91,24 @@ class TestTelegramDonationFooter:
         msg = self._build_change_message("en")
         assert "buycoffee.to/inpol-monitor" in msg
         assert "If you find the tool useful" in msg
-        assert 'share-button-white--en.png' in msg
-        assert 'target="_blank"' in msg
+        assert ">Buy a coffee for inpol-monitor at buycoffee.to</a>" in msg
+        assert "<img" not in msg
 
     def test_footer_language_pl(self):
         msg = self._build_change_message("pl")
         assert "buycoffee.to/inpol-monitor" in msg
         assert "Jeśli uważasz" in msg  # Polish prefix
-        assert 'share-button-white--pl.png' in msg
+        assert ">Postaw kawę dla inpol-monitor na buycoffee.to</a>" in msg
 
     def test_footer_language_ru(self):
         msg = self._build_change_message("ru")
         assert "buycoffee.to/inpol-monitor" in msg
-        assert "инструмент" in msg  # Russian substring
+        assert ">Сделайте пожертвование at buycoffee.to</a>" in msg
 
     def test_footer_language_ua(self):
         msg = self._build_change_message("ua")
         assert "buycoffee.to/inpol-monitor" in msg
-        assert "інструмент" in msg  # Ukrainian substring
+        assert ">Зробіть пожертвування at buycoffee.to</a>" in msg
 
     def test_footer_does_not_use_donation_url_env_override(self):
         with patch.dict(
@@ -164,7 +168,7 @@ class TestEmailDonationFooter:
             )
             assert "buycoffee.to/inpol-monitor" in body
             assert "If you find the tool useful" in body
-            assert 'alt="Buy a coffee for inpol-monitor at buycoffee.to"' in body
+            assert ">Buy a coffee for inpol-monitor at buycoffee.to</a>" in body
 
     def test_error_email_has_footer(self):
         with patch.dict(os.environ, {"NOTIFICATION_LANGUAGE": "en"}, clear=True):
@@ -186,4 +190,4 @@ class TestEmailDonationFooter:
                 error_type="RuntimeError",
             )
             assert "buycoffee.to/inpol-monitor" in body
-            assert 'share-button-white--en.png' in body
+            assert ">Buy a coffee for inpol-monitor at buycoffee.to</a>" in body
