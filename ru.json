@@ -633,8 +633,8 @@
       "Message": "Сообщение"
     },
     "AccessNotice": "Что-то не так с доступом к ресурсу Inpol, попробуйте снова через 10 минут",
-    "Congratulations": "Congratulations!!! you have got a decision!",
-    "RunsLabel": "Orchestrator runs:"
+    "Congratulations": "Наши поздравления!!! Вы получили решение по делу!",
+    "RunsLabel": "Проверка дале запускалась:"
   },
   "Web": {
     "Nav": {
