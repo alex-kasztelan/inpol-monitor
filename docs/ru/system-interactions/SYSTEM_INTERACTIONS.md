@@ -331,12 +331,12 @@ flowchart TB
     end
 
     subgraph L10N[Движок локализации]
-        LOAD[load_translations(lang)]
-        T[t(key, default, lang)]
-        SL[get_status_label(id)]
-        QT[get_question_title(id)]
-        QS[get_question_status(id)]
-        FT[get_file_type(id)]
+        LOAD["load_translations(lang)"]
+        T["t(key, default, lang)"]
+        SL["get_status_label(id)"]
+        QT["get_question_title(id)"]
+        QS["get_question_status(id)"]
+        FT["get_file_type(id)"]
     end
 
     subgraph FALLBACK[Резервные карты]
@@ -347,7 +347,7 @@ flowchart TB
 
     LF -->|Читать при старте| LOAD
     LOAD -->|Маппить на| FALLBACK
-    LOAD -->|Перезаписать через| Маппинги JSON
+    LOAD -->|Перезаписать через| JMAP["Маппинги JSON"]
     SL --> LOAD
     QT --> LOAD
     QS --> LOAD
@@ -439,14 +439,14 @@ flowchart TD
     end
 
     subgraph CFG[Модуль конфигурации]
-        LE[load_env(path)]
-        LC[load_credentials(path)]
-        GC[get_config(key, default)]
-        GA[get_accounts()]
-        GS[get_smtp_config()]
-        GE[get_email_enabled()]
-        GJ[get_json_logging_enabled()]
-        GT[get_authorized_telegram_users()]
+        LE["load_env(path)"]
+        LC["load_credentials(path)"]
+        GC["get_config(key, default)"]
+        GA["get_accounts()"]
+        GS["get_smtp_config()"]
+        GE["get_email_enabled()"]
+        GJ["get_json_logging_enabled()"]
+        GT["get_authorized_telegram_users()"]
     end
 
     subgraph CONSUMERS[Потребители]

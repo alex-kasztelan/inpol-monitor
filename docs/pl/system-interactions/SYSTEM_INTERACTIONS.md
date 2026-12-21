@@ -331,12 +331,12 @@ flowchart TB
     end
 
     subgraph L10N[Silnik lokalizacji]
-        LOAD[load_translations(lang)]
-        T[t(key, default, lang)]
-        SL[get_status_label(id)]
-        QT[get_question_title(id)]
-        QS[get_question_status(id)]
-        FT[get_file_type(id)]
+        LOAD["load_translations(lang)"]
+        T["t(key, default, lang)"]
+        SL["get_status_label(id)"]
+        QT["get_question_title(id)"]
+        QS["get_question_status(id)"]
+        FT["get_file_type(id)"]
     end
 
     subgraph FALLBACK[Mapy zapasowe]
@@ -347,7 +347,7 @@ flowchart TB
 
     LF -->|Czytaj przy starcie| LOAD
     LOAD -->|Mapuj na| FALLBACK
-    LOAD -->|Nadpisz za pomocą| Mapowania JSON
+    LOAD -->|Nadpisz za pomocą| JMAP["Mapowania JSON"]
     SL --> LOAD
     QT --> LOAD
     QS --> LOAD
@@ -439,14 +439,14 @@ flowchart TD
     end
 
     subgraph CFG[Moduł konfiguracji]
-        LE[load_env(path)]
-        LC[load_credentials(path)]
-        GC[get_config(key, default)]
-        GA[get_accounts()]
-        GS[get_smtp_config()]
-        GE[get_email_enabled()]
-        GJ[get_json_logging_enabled()]
-        GT[get_authorized_telegram_users()]
+        LE["load_env(path)"]
+        LC["load_credentials(path)"]
+        GC["get_config(key, default)"]
+        GA["get_accounts()"]
+        GS["get_smtp_config()"]
+        GE["get_email_enabled()"]
+        GJ["get_json_logging_enabled()"]
+        GT["get_authorized_telegram_users()"]
     end
 
     subgraph CONSUMERS[Konsumenci]
