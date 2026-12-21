@@ -401,7 +401,7 @@ For issues, questions, or feature requests:
 4. Test manual execution (`python -m src.orchestrator`)
 5. Check Windows Event Viewer if using Task Scheduler
 
-Your support for the development of this tool is greatly appreciated - <a href="https://buycoffee.to/inpol-monitor" target="_blank">Make a donation</a><br/>
+Your support for the development of this tool is greatly appreciated <a href="https://buycoffee.to/inpol-monitor" target="_blank"><img src="https://buycoffee.to/static/img/share/share-button-primary--en.png" style="width: 137px; height: 30px" alt="Buy a coffee for inpol-monitor at buycoffee.to"></a>
 
 If you find the tool useful, please consider contributing to its further improvement. I welcome any ideas or suggestions for enhancing the solution.<br/>
 
