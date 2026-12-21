@@ -19,6 +19,7 @@ Reliable, timely detection of any changes to immigration case statuses, document
 - [x] **STORE-01**: Save snapshots to SQLite database with timestamp (Phase 02)
 - [x] **STORE-02**: Retain all historical snapshots indefinitely (Phase 02)
 - [x] **STORE-03**: Query snapshots by case_id only (case_id is unique across all accounts)
+- [x] **NOTIFY-03**: Keep Telegram change notifications within a 4,000 rendered-text UTF-16-unit target by chunking only at summary-entry or complete-change boundaries; keep the donation footer intact and email as one full message (Phase 05 enhancement)
 
 ### Active
 

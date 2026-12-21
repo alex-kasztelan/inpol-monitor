@@ -5,8 +5,16 @@ os.environ["LANGUAGE"] = "en"
 
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 from src.models import Change, ChangeType
-from src.notifier import TelegramNotifier, ChangeNotifier, MockBot
+from src.notifier import (
+    CaseInfo,
+    ChangeNotifier,
+    MockBot,
+    TelegramNotifier,
+    _telegram_text_length,
+)
 
 # Load real credentials from .env
 ENV_FILE = os.path.join(os.path.dirname(__file__), '..', '.env')
@@ -132,6 +140,210 @@ class TestTelegramNotifier:
         assert "Case Details:" in msg
         assert "Case ID: case1" in msg
         assert "Case ID: case2" in msg
+        assert "Buy a coffee for inpol-monitor at buycoffee.to" in msg
+
+    def test_summary_entries_are_kept_intact_across_chunks(self):
+        notifier = TelegramNotifier("test:test-token")
+        cases = [
+            CaseInfo(
+                case_id=f"case{index}",
+                account_id="acc1",
+                case_type="Test Type",
+                person_first="Alex",
+                changes=[],
+                total_changes=0,
+                account_login=letter * 2200,
+                case_url=f"https://example.com/cases/{index}",
+            )
+            for index, letter in ((1, "A"), (2, "B"))
+        ]
+
+        messages = notifier._build_telegram_messages(cases)
+
+        assert len(messages) == 2
+        assert all(_telegram_text_length(message) <= 4000 for message in messages)
+        assert "A" * 100 in messages[0]
+        assert "A" * 100 not in messages[1]
+        assert "B" * 100 not in messages[0]
+        assert "B" * 100 in messages[1]
+
+    def test_telegram_text_length_counts_rendered_text_not_markup_or_link_targets(self):
+        message = '<b>A &amp; B</b> <a href="' + ("https://example.com/" + "x" * 5000) + '">case</a>'
+
+        assert _telegram_text_length(message) == len("A & B case")
+        assert _telegram_text_length("🎉") == 2
+
+    def test_long_notifications_chunk_telegram_but_keep_email_combined(self, monkeypatch):
+        monkeypatch.setenv("TELEGRAM_USER_ID", "123456789")
+        notifier = TelegramNotifier("test:test-token")
+        notifier.email_enabled = True
+        notifier.email_notifier = MagicMock()
+        cases = [
+            CaseInfo(
+                case_id=f"case{index}",
+                account_id="acc1",
+                case_type="T" * 1900,
+                person_first="Alex",
+                changes=[],
+                total_changes=0,
+                account_login="alex@example.com",
+                case_url=f"https://example.com/cases/{index}",
+            )
+            for index in (1, 2)
+        ]
+        notifier._cases_to_notify = cases
+
+        notifier.send_all_notifications()
+
+        telegram_messages = [
+            sent["message"] for sent in notifier._messages_sent if sent["type"] == "change"
+        ]
+        assert len(telegram_messages) == 2
+        assert all(_telegram_text_length(message) <= 4000 for message in telegram_messages)
+        assert "Case ID: case1" in telegram_messages[0]
+        assert "Case ID: case2" not in telegram_messages[0]
+        assert "Case ID: case2" in telegram_messages[1]
+        assert len(notifier.bot._messages) == 2
+        assert [sent["text"] for sent in notifier.bot._messages] == telegram_messages
+
+        notifier.email_notifier.send_combined_notification.assert_called_once()
+        email_body = notifier.email_notifier.send_combined_notification.call_args.kwargs["html_body"]
+        assert "Case ID: case1" in email_body
+        assert "Case ID: case2" in email_body
+        assert "Buy a coffee for inpol-monitor at buycoffee.to" in email_body
+        assert _telegram_text_length(email_body) > 4000
+
+    def test_oversized_case_details_split_only_between_change_entries(self):
+        notifier = TelegramNotifier("test:test-token")
+        case = CaseInfo(
+            case_id="large-case",
+            account_id="acc1",
+            case_type="Residence permit",
+            person_first="Alex",
+            changes=[
+                Change.model_validate({
+                    "type": "question_asked",
+                    "old_value": None,
+                    "new_value": None,
+                    "description": "A" * 2200,
+                }),
+                Change.model_validate({
+                    "type": "question_asked",
+                    "old_value": None,
+                    "new_value": None,
+                    "description": "B" * 2200,
+                }),
+            ],
+            total_changes=2,
+            account_login="alex@example.com",
+            case_url="https://example.com/cases/large-case",
+            status="4",
+        )
+
+        messages = notifier._build_telegram_messages([case])
+
+        assert len(messages) == 2
+        assert all(_telegram_text_length(message) <= 4000 for message in messages)
+        assert ("A" * 100) in messages[0]
+        assert ("B" * 100) not in messages[0]
+        assert ("B" * 100) in messages[1]
+        assert ("A" * 100) not in messages[1]
+        assert "Case ID: large-case" in messages[0]
+        assert "Case ID: large-case" in messages[1]
+
+    def test_details_over_target_but_under_api_max_still_split_between_changes(self):
+        notifier = TelegramNotifier("test:test-token")
+        case = CaseInfo(
+            case_id="boundary-case",
+            account_id="acc1",
+            case_type="T" * 3800,
+            person_first="A",
+            changes=[
+                Change.model_validate({
+                    "type": "question_asked",
+                    "old_value": None,
+                    "new_value": None,
+                    "description": "A" * 100,
+                }),
+                Change.model_validate({
+                    "type": "question_asked",
+                    "old_value": None,
+                    "new_value": None,
+                    "description": "B" * 100,
+                }),
+            ],
+            total_changes=2,
+            account_login="alex@example.com",
+            case_url="https://example.com/cases/boundary-case",
+        )
+
+        messages = notifier._build_telegram_messages([case])
+        detail_messages = [
+            message for message in messages if "Case ID: boundary-case" in message
+        ]
+
+        assert len(detail_messages) == 2
+        assert all(_telegram_text_length(message) <= 4000 for message in messages)
+        assert "A" * 100 in detail_messages[0]
+        assert "B" * 100 not in detail_messages[0]
+        assert "B" * 100 in detail_messages[1]
+        assert "A" * 100 not in detail_messages[1]
+        assert "Case ID: boundary-case" in detail_messages[1]
+
+    def test_donation_footer_is_sent_as_a_separate_final_message_when_needed(self):
+        notifier = TelegramNotifier("test:test-token")
+        case = CaseInfo(
+            case_id="footer-case",
+            account_id="acc1",
+            case_type="T" * 3700,
+            person_first="Alex",
+            changes=[],
+            total_changes=0,
+            account_login="alex@example.com",
+            case_url="https://example.com/cases/footer-case",
+        )
+
+        messages = notifier._build_telegram_messages([case])
+
+        assert len(messages) == 2
+        assert _telegram_text_length(messages[0]) <= 4000
+        assert _telegram_text_length(messages[1]) <= 4000
+        assert "Case ID: footer-case" in messages[0]
+        assert "Case ID: footer-case" not in messages[1]
+        assert "Buy a coffee for inpol-monitor at buycoffee.to" in messages[1]
+
+    def test_individual_change_over_telegram_hard_limit_is_logged_and_email_still_sends(
+        self, monkeypatch, caplog
+    ):
+        monkeypatch.setenv("TELEGRAM_USER_ID", "123456789")
+        notifier = TelegramNotifier("test:test-token")
+        notifier.email_enabled = True
+        notifier.email_notifier = MagicMock()
+        notifier._cases_to_notify = [
+            CaseInfo(
+                case_id="oversized-change",
+                account_id="acc1",
+                case_type="Residence permit",
+                person_first="Alex",
+                changes=[
+                    Change.model_validate({
+                        "type": "question_asked",
+                        "old_value": None,
+                        "new_value": None,
+                        "description": "X" * 4200,
+                    })
+                ],
+                total_changes=1,
+                account_login="alex@example.com",
+                case_url="https://example.com/cases/oversized-change",
+            )
+        ]
+
+        notifier.send_all_notifications()
+
+        assert not notifier._messages_sent
+        assert "Could not build Telegram notification within message limits" in caplog.text
+        notifier.email_notifier.send_combined_notification.assert_called_once()
 
     def test_on_error_sends_error_notification(self):
         """Test on_error triggers error notification."""
