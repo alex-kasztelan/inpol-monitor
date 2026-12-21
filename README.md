@@ -4,10 +4,12 @@ Automated monitoring system for the Polish government portal (inpol.mazowieckie.
 
 **Languages:** [English](README.md) | [Русский](README.ru.md) | [Українська](README.ua.md) | [Polski](README.pl.md)
 
-**Important:** The solution DO NOT MAKE ANY CHANGE to the data at government web site, it JUST READS the CASE's data. It only fetches case data from the Inpol portal — no modifications are made to stored records.
+**Important:** Inpol Monitor is an independent, self-hosted tool for checking updates to your own immigration cases in read-only mode. You install and run it on a PC or server you control and manage your own inPOL credentials and stored snapshots. The project author distributes the software. Your installation stores case history locally and can send case details to your configured Telegram or email recipients.
 
 - The tool exclusively reads case data from `inpol.mazowieckie.pl`. It does not alter, delete, or modify any submitted documents or statuses.
 - All historical case's data snapshots remain immutable INSERT-only entries in SQLite.
+
+The tool is designed for ordinary case monitoring with respect for the portal’s terms and privacy policy. The terms describe browser access and leave automated access through this tool unclear. Review the current terms and privacy policy before enabling automatic checks. [inPOL registration page](https://inpol.mazowieckie.pl/register)
 
 **Responsible use:** 
 Use Inpol Monitor only for routine, read-only case monitoring. Do not use the tool to attack or disrupt the Inpol portal, including through denial-of-service (DoS or DDoS) attacks, or to intentionally increase the load on the site. Do not modify the tool to create, edit, or delete data on the portal. Space out your checks, avoid rapid retries, and never send bursts of dozens or hundreds of requests within a short period, such as one to fifteen minutes.

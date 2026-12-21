@@ -29,6 +29,7 @@ from src.detector import detect_all_changes
 logger = logging.getLogger(__name__)
 
 _CHECKPOINT_KEY = "checkpoint.v1"
+_RUNS_KEY = "runs"
 
 
 def _sync_window_elapsed(storage) -> bool:
@@ -48,6 +49,20 @@ def _sync_window_elapsed(storage) -> bool:
         last = last.replace(tzinfo=timezone.utc)
     elapsed = (datetime.now(timezone.utc) - last).total_seconds()
     return elapsed >= get_sync_window()
+
+
+def _increment_run_count(storage) -> None:
+    """Increment the persisted orchestrator run counter.
+
+    Args:
+        storage: Repository exposing get_meta/set_meta
+    """
+    raw = storage.get_meta(_RUNS_KEY)
+    try:
+        count = int(raw) if raw is not None else 0
+    except (TypeError, ValueError):
+        count = 0
+    storage.set_meta(_RUNS_KEY, str(count + 1))
 
 
 def run_check():
@@ -73,7 +88,7 @@ def run_check():
     logger.info("Starting Inpol Monitor check cycle")
 
     # Initialize storage and notifier with real credentials from .env
-    storage = SnapshotRepository("data/snapshots.db")
+    storage = SnapshotRepository(os.getenv("DATABASE_PATH", "data/snapshots.db"))
     telegram_token = os.getenv("TELEGRAM_BOT_TOKEN", "test:token")
     notifier = TelegramNotifier(telegram_token)
 
@@ -151,6 +166,9 @@ def run_check():
             logger.info(f"Account {account}: {len(changes)} change(s) detected")
         else:
             logger.info(f"Account {account}: No changes detected")
+
+    # Increment the run counter for the next cycle
+    _increment_run_count(storage)
 
     return results
 

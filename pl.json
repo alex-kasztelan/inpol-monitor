@@ -1,4 +1,4 @@
-{
+﻿{
   "Cases": {
     "Title": "Lista spraw",
     "New": "Złóż nowy wniosek",
@@ -736,7 +736,8 @@
       "Message": "Komunikat"
     },
     "AccessNotice": "Coś jest nie tak z dostępem do zasobu Inpol, spróbuj ponownie za 10 minut",
-    "Congratulations": "Congratulations!!! you have got a decision!"
+    "Congratulations": "Congratulations!!! you have got a decision!",
+    "RunsLabel": "Orchestrator runs:"
   },
   "Web": {
     "Nav": {

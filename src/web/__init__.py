@@ -38,10 +38,22 @@ def create_app():
             except Exception:
                 return default or key
 
+        # Read persisted orchestrator run count for the footer statistics
+        run_count = 0
+        try:
+            from src.storage import SnapshotRepository
+            storage = SnapshotRepository(os.getenv("DATABASE_PATH", "data/snapshots.db"))
+            raw = storage.get_meta("runs")
+            if raw is not None:
+                run_count = int(raw)
+        except Exception:
+            run_count = 0
+
         return dict(
             t=t,
             lang=lang,
             donation_url=os.getenv("DONATION_URL", "https://buycoffee.to/inpol-monitor/"),
+            run_count=run_count,
             languages=[
                 ('en', 'English'),
                 ('pl', 'Polski'),
