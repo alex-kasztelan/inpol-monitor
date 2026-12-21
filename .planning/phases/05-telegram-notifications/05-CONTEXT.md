@@ -147,3 +147,19 @@ None — discussion stayed within phase scope
 
 *Phase: 05-telegram-notifications*
 *Context gathered: 2026-04-02*
+
+## Post-Completion Requirement: Message Length Handling
+
+**Added:** 2026-12-21
+
+- **NOTIFY-03:** Telegram change notifications use sequential messages with a
+  4,000 rendered-text UTF-16-unit target, below Telegram's 4,096-character API
+  limit.
+- A summary entry is atomic. Case details may continue in another message only
+  between complete change entries; continuation messages repeat the case
+  heading and metadata.
+- The donation footer remains a single unit. Append it to the final message if
+  it fits; otherwise send it as the next message.
+- Email behavior is unchanged: one email containing all cases and the footer.
+- If an indivisible Telegram component exceeds the API hard limit, log the
+  failure without truncating it; continue the email path.

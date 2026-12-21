@@ -137,7 +137,8 @@
 
 **Artifacts:**
 - `src/notifier.py` — TelegramNotifier with change aggregation and error handling
-- `tests/test_notifier.py` — 11 tests passing
+- `tests/test_notifier.py` — 18 tests passing
+- Post-completion enhancement (2026-12-21): Telegram change notifications are chunked at a 4,000 rendered-text UTF-16-unit target, with atomic summary entries/change entries and an unsplit donation footer; email remains a single full message.
 
 **Test Results:** 11 tests passing
 

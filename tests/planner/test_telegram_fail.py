@@ -9,7 +9,10 @@ from src.models import Change, ChangeType
 def test_telegram_notifier_failure_handling(monkeypatch):
     """Test that Telegram failures are handled gracefully."""
     # Set up authorized users (3 users)
-    monkeypatch.setenv("AUTHORIZED_TELEGRAM_USERS", "Karol IV")
+    monkeypatch.setenv(
+        "AUTHORIZED_TELEGRAM_USERS",
+        "1078357777,1078357778,1078357779",
+    )
     
     # Reload notifier to pick up the new env
     from src import notifier as notifier_module

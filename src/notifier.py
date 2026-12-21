@@ -7,6 +7,7 @@ sending formatted change notifications and error reports.
 import html
 import logging
 import os
+from html.parser import HTMLParser
 from datetime import datetime, timezone
 from typing import List, Any, Callable, Optional
 
@@ -76,6 +77,106 @@ def _get_donation_footer() -> str:
 def _append_donation_footer(message: str) -> str:
     """Append donation footer to a notification message."""
     return message + _get_donation_footer()
+
+
+TELEGRAM_MESSAGE_TARGET = 4000
+TELEGRAM_MESSAGE_MAX = 4096
+
+
+class _VisibleTextParser(HTMLParser):
+    """Collect rendered text while ignoring HTML formatting and link targets."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts = []
+
+    def handle_data(self, data: str) -> None:
+        self.parts.append(data)
+
+
+def _telegram_text_length(message: str) -> int:
+    """Count rendered text in UTF-16 units after HTML entities are parsed."""
+    parser = _VisibleTextParser()
+    parser.feed(message)
+    parser.close()
+    return len("".join(parser.parts).encode("utf-16-le")) // 2
+
+
+def _notification_intro(cases) -> str:
+    decision_ids = ("10", "11", "12")
+    has_decision = any(
+        any(change.type == ChangeType.STATUS and change.new_value in decision_ids for change in case.changes)
+        for case in cases
+    )
+    if has_decision:
+        congrats = _tn(
+            "Notification.Congratulations",
+            "Congratulations!!! you have got a decision!",
+        )
+        return congrats + "\n\n"
+    return "Summary:\n"
+
+
+def _case_summary_entry(case) -> str:
+    account_display = case.account_login if case.account_login else case.account_id
+    if case.error_message:
+        return (
+            f"Unable to access the case <a href=\"{html.escape(case.case_url)}\">"
+            f"{html.escape(case.case_id)}</a> (<b>{html.escape(account_display)}</b>): "
+            f"{html.escape(case.error_message)}\n"
+        )
+    return (
+        f"<b>{case.total_changes}</b> change(s) in "
+        f"<a href=\"{html.escape(case.case_url)}\">{html.escape(case.case_id)}</a> "
+        f"(<b>{html.escape(account_display)}</b>)\n"
+    )
+
+
+def _format_notification_datetime(value) -> str:
+    if not value:
+        return ""
+    if isinstance(value, datetime):
+        if value.tzinfo is None:
+            value = value.replace(tzinfo=timezone.utc)
+        local = value.astimezone()
+        return local.strftime("%Y-%b-%d %H:%M")
+    return str(value)
+
+
+def _case_detail_components(case):
+    """Return a case's fixed heading and indivisible change-detail lines."""
+    prefix = f"Case ID: {html.escape(case.case_id)}\n"
+    if case.error_message:
+        return prefix + f"Error: {html.escape(case.error_message)}\n", []
+
+    prefix += f"Type: <b>{html.escape(case.case_type)}</b>\n"
+    if case.status:
+        status_label = _tn(f"Cases.States.{case.status}", case.status)
+        prefix += (
+            f"Status: <b>{html.escape(case.status)} - "
+            f"{html.escape(status_label)}</b>\n"
+        )
+    prefix += f"Person: <b>{html.escape(case.person_first)}</b>\n"
+
+    if not case.changes:
+        return prefix, ["(no changes)\n"]
+
+    details = []
+    for change in case.changes:
+        if change.type == ChangeType.STATUS:
+            details.append(
+                f"* Status: {html.escape(change.old_value)} -> "
+                f"{html.escape(change.new_value)}\n"
+            )
+        elif change.type == ChangeType.NEW_DOCUMENT:
+            details.append(f"* New document: {html.escape(change.new_value)}\n")
+        elif change.type == ChangeType.UPDATED_AT_CHANGE:
+            old_val = _format_notification_datetime(change.old_value)
+            new_val = _format_notification_datetime(change.new_value)
+            details.append(f"* Date change: {old_val} -> {new_val}\n")
+        else:
+            details.append(f"* {html.escape(change.description)}\n")
+    return prefix, details
 
 
 # Store env values in a dict for easier mocking in tests
@@ -339,19 +440,23 @@ class TelegramNotifier(ChangeNotifier):
         self._cases_to_notify.append(case_info)
 
     def send_all_notifications(self) -> None:
-        """Send a single notification for all accumulated cases."""
+        """Send Telegram chunks and one combined email for accumulated cases."""
         if not self._cases_to_notify:
             return
 
-        # Build single message for all cases
-        message = self._build_single_message(self._cases_to_notify)
+        try:
+            telegram_messages = self._build_telegram_messages(self._cases_to_notify)
+        except ValueError:
+            logger.exception("Could not build Telegram notification within message limits")
+            telegram_messages = []
 
-        # Store message for testing
-        self._messages_sent.append({
-            "type": "change",
-            "cases": [c.case_id for c in self._cases_to_notify],
-            "message": message
-        })
+        case_ids = [case.case_id for case in self._cases_to_notify]
+        for message in telegram_messages:
+            self._messages_sent.append({
+                "type": "change",
+                "cases": case_ids,
+                "message": message,
+            })
 
         # Send to Telegram - all authorized users
         target_users = get_authorized_telegram_users()
@@ -371,18 +476,35 @@ class TelegramNotifier(ChangeNotifier):
             except Exception as e:
                 results.append((user_id, None, e))
         
-        # Send all messages in a single coroutine
+        # Send each chunk sequentially for each recipient.
         if not isinstance(self.bot, MockBot):
             async def _send_all():
                 for user_id, chat_id, err in results:
                     if err:
                         logger.error(f"Failed to send to {user_id}: {err}")
                         continue
-                    try:
-                        await self.bot.send_message(chat_id=chat_id, text=message, parse_mode=ParseMode.HTML)
-                        logger.info(f"Combined notification sent for {len(self._cases_to_notify)} cases to user {user_id}")
-                    except Exception as e:
-                        logger.error(f"Failed to send combined notification to {user_id}: {e}")
+                    for index, message in enumerate(telegram_messages, start=1):
+                        try:
+                            await self.bot.send_message(
+                                chat_id=chat_id,
+                                text=message,
+                                parse_mode=ParseMode.HTML,
+                            )
+                            logger.info(
+                                "Combined notification part %s/%s sent for %s cases to user %s",
+                                index,
+                                len(telegram_messages),
+                                len(self._cases_to_notify),
+                                user_id,
+                            )
+                        except Exception as e:
+                            logger.error(
+                                "Failed to send notification part %s/%s to %s: %s",
+                                index,
+                                len(telegram_messages),
+                                user_id,
+                                e,
+                            )
 
             asyncio.run(_send_all())
         else:
@@ -391,13 +513,26 @@ class TelegramNotifier(ChangeNotifier):
                 if err:
                     logger.error(f"Failed to send to {user_id}: {err}")
                     continue
-                try:
-                    self.bot.send_message(chat_id=chat_id, text=message, parse_mode="HTML")
-                    logger.info(f"Combined notification sent for {len(self._cases_to_notify)} cases to user {user_id}")
-                except Exception as e:
-                    logger.error(f"Failed to send combined notification to {user_id}: {e}")
+                for index, message in enumerate(telegram_messages, start=1):
+                    try:
+                        self.bot.send_message(chat_id=chat_id, text=message, parse_mode="HTML")
+                        logger.info(
+                            "Combined notification part %s/%s sent for %s cases to user %s",
+                            index,
+                            len(telegram_messages),
+                            len(self._cases_to_notify),
+                            user_id,
+                        )
+                    except Exception as e:
+                        logger.error(
+                            "Failed to send notification part %s/%s to %s: %s",
+                            index,
+                            len(telegram_messages),
+                            user_id,
+                            e,
+                        )
 
-        # Send email when enabled - single combined email (like Telegram)
+        # Send one combined email when enabled.
         if self.email_enabled and self.email_notifier:
             logger.info(f"Email enabled, sending combined email for {len(self._cases_to_notify)} cases")
 
@@ -727,6 +862,138 @@ class TelegramNotifier(ChangeNotifier):
 
         return _append_donation_footer(message)
 
+    def _build_telegram_messages(self, cases: List[CaseInfo]) -> List[str]:
+        """Build Telegram-safe messages without splitting individual changes."""
+        if not cases:
+            return []
+
+        messages = []
+        current = _notification_intro(cases)
+        current_section = "summary"
+        current_has_content = False
+
+        def finish_current():
+            nonlocal current, current_section, current_has_content
+            if current and current_has_content:
+                messages.append(current)
+            current = ""
+            current_has_content = False
+
+        def check_hard_limit(message: str, component: str) -> None:
+            length = _telegram_text_length(message)
+            if length > TELEGRAM_MESSAGE_MAX:
+                raise ValueError(
+                    f"Telegram {component} requires {length} characters; "
+                    f"the maximum is {TELEGRAM_MESSAGE_MAX}."
+                )
+
+        for case in cases:
+            entry = _case_summary_entry(case)
+            candidate = current + entry
+            if _telegram_text_length(candidate) <= TELEGRAM_MESSAGE_TARGET:
+                current = candidate
+                current_has_content = True
+                continue
+
+            if current_has_content:
+                finish_current()
+                current = "Summary:\n" + entry
+            else:
+                current += entry
+            current_section = "summary"
+            current_has_content = True
+            check_hard_limit(current, "summary entry")
+
+        details_heading = (
+            "\nCase Details:\n"
+            if current_section == "summary" and current_has_content
+            else "Case Details:\n"
+        )
+        candidate = current + details_heading
+        if _telegram_text_length(candidate) <= TELEGRAM_MESSAGE_TARGET:
+            current = candidate
+        else:
+            finish_current()
+            current = "Case Details:\n"
+        current_section = "details"
+
+        for case in cases:
+            prefix, change_lines = _case_detail_components(case)
+            case_block = prefix + "".join(change_lines) + "\n"
+            candidate = current + case_block
+            if _telegram_text_length(candidate) <= TELEGRAM_MESSAGE_TARGET:
+                current = candidate
+                current_has_content = True
+                continue
+
+            standalone = "Case Details:\n" + case_block
+            standalone_length = _telegram_text_length(standalone)
+            if standalone_length <= TELEGRAM_MESSAGE_TARGET:
+                finish_current()
+                current = standalone
+                current_section = "details"
+                current_has_content = True
+                continue
+
+            if not change_lines:
+                check_hard_limit(standalone, "indivisible case details")
+                finish_current()
+                current = standalone
+                current_section = "details"
+                current_has_content = True
+                continue
+
+            repeated_heading = "Case Details:\n" + prefix
+            check_hard_limit(repeated_heading, "case details heading")
+            first_change = change_lines[0]
+            candidate = current + prefix + first_change
+            if _telegram_text_length(candidate) <= TELEGRAM_MESSAGE_TARGET:
+                current = candidate
+                current_has_content = True
+            else:
+                if current_has_content:
+                    finish_current()
+                current = repeated_heading
+                current_section = "details"
+                candidate = current + first_change
+                check_hard_limit(candidate, "individual change")
+                current = candidate
+                current_has_content = True
+
+            for change_line in change_lines[1:]:
+                candidate = current + change_line
+                if _telegram_text_length(candidate) <= TELEGRAM_MESSAGE_TARGET:
+                    current = candidate
+                    current_has_content = True
+                    continue
+
+                if current_has_content:
+                    finish_current()
+                    current = repeated_heading
+                    current_section = "details"
+
+                candidate = current + change_line
+                check_hard_limit(candidate, "individual change")
+                current = candidate
+                current_has_content = True
+
+            if _telegram_text_length(current + "\n") <= TELEGRAM_MESSAGE_TARGET:
+                current += "\n"
+
+        footer = _get_donation_footer()
+        candidate = current + footer
+        if _telegram_text_length(candidate) <= TELEGRAM_MESSAGE_TARGET:
+            current = candidate
+        else:
+            finish_current()
+            footer = footer.lstrip("\n")
+            check_hard_limit(footer, "donation footer")
+            current = footer
+
+        if current:
+            messages.append(current)
+        return messages
+
     def _build_single_message(self, cases: List[CaseInfo]) -> str:
         """Build a single combined notification message for all cases.
 
@@ -736,88 +1003,14 @@ class TelegramNotifier(ChangeNotifier):
         Returns:
             Formatted message string
         """
-        from src.models import QUESTION_TITLES, QUESTION_STATUSES
-
-        # Congratulations on decision: if any case has STATUS change to 10/11/12
-        decision_ids = ('10', '11', '12')
-        has_decision = any(
-            any(
-                change.type == ChangeType.STATUS and change.new_value in decision_ids
-                for change in case.changes
-            )
-            for case in cases
-        )
-        if has_decision:
-            congrats = _tn(
-                "Notification.Congratulations",
-                "Congratulations!!! you have got a decision!",
-            )
-            message = congrats + "\n\n"
-        else:
-            message = ""
-
-        def format_dt(value):
-            if not value:
-                return ""
-            if isinstance(value, datetime):
-                if value.tzinfo is None:
-                    value = value.replace(tzinfo=timezone.utc)
-                local = value.astimezone()
-                return local.strftime("%Y-%b-%d %H:%M")
-            return str(value)
-        
-        def get_question_status_label(status_id):
-            return QUESTION_STATUSES.get(str(status_id), f"Unknown ({status_id})")
-        
-        if not message:
-            message = "Summary:\n"
-
+        message = _notification_intro(cases)
         for case in cases:
-            account_display = case.account_login if case.account_login else case.account_id
-            if case.error_message:
-                message += f"Unable to access the case <a href=\"{html.escape(case.case_url)}\">{html.escape(case.case_id)}</a> (<b>{html.escape(account_display)}</b>): {html.escape(case.error_message)}\n"
-            else:
-                message += f"<b>{case.total_changes}</b> change(s) in <a href=\"{html.escape(case.case_url)}\">{html.escape(case.case_id)}</a> (<b>{html.escape(account_display)}</b>)\n"
+            message += _case_summary_entry(case)
 
         message += "\nCase Details:\n"
-
         for case in cases:
-            message += f"Case ID: {html.escape(case.case_id)}\n"
-            if case.error_message:
-                message += f"Error: {html.escape(case.error_message)}\n"
-                message += "\n"
-                continue
-            message += f"Type: <b>{html.escape(case.case_type)}</b>\n"
-            # Add status with translation using notification language
-            status_label = _tn(f'Cases.States.{case.status}', case.status) if case.status else ""
-            if case.status:
-                message += f"Status: <b>{html.escape(case.status)} - {html.escape(status_label)}</b>\n"
-            message += f"Person: <b>{html.escape(case.person_first)}</b>\n"
-
-            if not case.changes:
-                message += "(no changes)\n"
-            else:
-                for change in case.changes:
-                    if change.type == ChangeType.STATUS:
-                        message += f"* Status: {html.escape(change.old_value)} -> {html.escape(change.new_value)}\n"
-                    elif change.type == ChangeType.NEW_DOCUMENT:
-                        message += f"* New document: {html.escape(change.new_value)}\n"
-                    elif change.type == ChangeType.UPDATED_AT_CHANGE:
-                        old_val = format_dt(change.old_value)
-                        new_val = format_dt(change.new_value)
-                        message += f"* Date change: {old_val} -> {new_val}\n"
-                    elif change.type == ChangeType.QUESTION_COUNT_CHANGE:
-                        message += f"* {html.escape(change.description)}\n"
-                    elif change.type == ChangeType.NEW_QUESTION_DETAIL:
-                        message += f"* {html.escape(change.description)}\n"
-                    elif change.type == ChangeType.QUESTION_ASKED:
-                        message += f"* {html.escape(change.description)}\n"
-                    elif change.type == ChangeType.QUESTION_ANSWERED:
-                        message += f"* {html.escape(change.description)}\n"
-                    else:
-                        message += f"* {html.escape(change.description)}\n"
-
-            message += "\n"
+            prefix, change_lines = _case_detail_components(case)
+            message += prefix + "".join(change_lines) + "\n"
 
         return _append_donation_footer(message)
 

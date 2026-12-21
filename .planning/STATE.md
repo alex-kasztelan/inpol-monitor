@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: complete
-last_updated: "2026-12-15T17:28:27.591Z"
+last_updated: "2026-12-21T18:47:00Z"
 progress:
   total_phases: 14
   completed_phases: 14
@@ -18,7 +18,7 @@ progress:
 
 **Core Value**: Reliable, timely detection of any changes to immigration case statuses, documents, questions, or deadlines — so the user never misses an important update.
 
-**Current Focus**: Phase 14 complete - Pre-authentication cooldown guard
+**Current Focus**: Post-completion Phase 05 enhancement — Telegram message chunking
 
 ## Current Position
 
@@ -50,8 +50,13 @@ Phase Progress: [█████████████████████
 ## Test Summary
 
 ```
-============================= 183 passed in 22s =============================
+============================= 223 passed, 2 failed, 9 errors in 3.71s =============================
 ```
+
+The latest full-suite failures are outside this notification change: two
+orchestration cooldown/run-counter assertions, plus nine planner setup errors
+because `sampleCase.json` is missing. Focused notification regression tests:
+41 passed.
 
 ## Test Summary
 
@@ -61,7 +66,7 @@ Phase Progress: [█████████████████████
 | 02 - Data Extraction | 46 | ✓ Pass |
 | 03 - Data Storage | 17 | ✓ Pass |
 | 04 - Change Detection | 20 | ✓ Pass |
-| 05 - Telegram Notifications | 11 | ✓ Pass |
+| 05 - Telegram Notifications | 18 | ✓ Pass |
 | 06 - Orchestration & Error Handling | - | ✓ Pass |
 | 07 - Windows Task Scheduler | 0 | ✓ Pass |
 | 08 - Validation & Polish | 19 | ✓ Pass |
@@ -101,6 +106,7 @@ Phase Progress: [█████████████████████
 | D-32 (Phase 10): Lazy email init | Email notifier init with error handling |
 | D-33 (Phase 13): Donation footer text localized per NOTIFICATION_LANGUAGE; DONATION_URL setting with {url} placeholder substitution | Notification footer language follows setting; link text localized |
 | D-34 (Phase 14): Cooldown keyed to first successful authentication, checkpoint written mid-loop pre-scrape in SQLite meta; interval hidden by light obfuscation only | Blocked runs never authenticate; case outcomes cannot affect the window; see adr/2026-12-15 |
+| D-36 (Phase 05 enhancement): Telegram change notifications target 4,000 rendered-text UTF-16 units, split only between summary entries or whole change entries; footer remains atomic; email remains one full message | Implemented and verified; see adr/2026-12-21/D-36-telegram-message-chunking.md |
 
 ## Completed Deliverables
 
@@ -110,7 +116,7 @@ Phase Progress: [█████████████████████
 | 02 | src/models.py, src/scraper.py | Pydantic models, scraper with 4 endpoints |
 | 03 | src/storage.py, data/snapshots.db | SQLite repository with INSERT-only persistence |
 | 04 | src/detector.py | Change detection: status, documents, dates (7 types) |
-| 05 | src/notifier.py | Telegram notifications with aiogram 3.x |
+| 05 | src/notifier.py, tests/test_notifier.py | Telegram notifications with aiogram 3.x; long change notifications chunked at 4,000 rendered-text UTF-16 units while email remains a single complete message |
 | 06 | src/orchestrator.py, src/detector.py | Full pipeline with error handling |
 | 07 | run_check.cmd, SCHEDULING.md | Windows Task Scheduler integration |
 | 08 | tests/planner/test_auth_fail.py, tests/planner/test_telegram_fail.py, tests/planner/test_noti_format.py, src/tools/validate_golden.py, tests/planner/golden/, docs/VALIDATION_CHECKLIST.md | Validation and polishing: golden file testing, failure scenario tests, notification validation, manual verification |
