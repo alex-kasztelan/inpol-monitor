@@ -12,6 +12,8 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from typing import Any, Dict, List, Optional
 
+from src.config import get_donation_url
+
 try:
     from src.localization import t as _t
     _USE_L10N = True
@@ -39,14 +41,8 @@ def _get_donation_footer_html() -> str:
 
     Returns:
         Footer HTML in notification language with {url} substituted
-        with DONATION_URL setting.
+        with the application's fixed donation URL.
     """
-    # Import here to avoid circular imports
-    try:
-        from src.config import get_donation_url
-    except ImportError:
-        get_donation_url = lambda: "https://buycoffee.to/inpol-monitor/"
-
     donation_url = get_donation_url()
     if _USE_L10N:
         footer_text = _t(

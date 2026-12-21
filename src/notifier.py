@@ -60,7 +60,7 @@ def _get_donation_footer() -> str:
 
     Returns:
         Footer text in notification language with {url} substituted
-        with DONATION_URL setting.
+        with the application's fixed donation URL.
     """
     donation_url = get_donation_url()
     footer_text = _tn(

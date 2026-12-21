@@ -22,10 +22,10 @@ class TestDonationConfig:
             from src.config import get_donation_url
             assert get_donation_url() == "https://buycoffee.to/inpol-monitor/"
 
-    def test_get_donation_url_from_env(self):
+    def test_get_donation_url_cannot_be_overridden_by_env(self):
         with patch.dict(os.environ, {"DONATION_URL": "https://example.com/donate"}, clear=True):
             from src.config import get_donation_url
-            assert get_donation_url() == "https://example.com/donate"
+            assert get_donation_url() == "https://buycoffee.to/inpol-monitor/"
 
 
 # ---------------------------------------------------------------------------
@@ -106,8 +106,7 @@ class TestTelegramDonationFooter:
         assert "buycoffee.to/inpol-monitor" in msg
         assert "інструмент" in msg  # Ukrainian substring
 
-    def test_footer_uses_custom_donation_url_ru_ua(self):
-        """RU/UA still use {url} placeholder replacement from DONATION_URL."""
+    def test_footer_does_not_use_donation_url_env_override(self):
         with patch.dict(
             os.environ,
             {"NOTIFICATION_LANGUAGE": "ru", "DONATION_URL": "https://donate.example.com/x"},
@@ -133,7 +132,8 @@ class TestTelegramDonationFooter:
                 person_first="Jan",
                 status="2",
             )
-            assert "https://donate.example.com/x" in msg
+            assert "https://buycoffee.to/inpol-monitor/" in msg
+            assert "https://donate.example.com/x" not in msg
 
 
 # ---------------------------------------------------------------------------
@@ -164,7 +164,7 @@ class TestEmailDonationFooter:
             )
             assert "buycoffee.to/inpol-monitor" in body
             assert "If you find the tool useful" in body
-            assert "Make a donation" in body
+            assert 'alt="Buy a coffee for inpol-monitor at buycoffee.to"' in body
 
     def test_error_email_has_footer(self):
         with patch.dict(os.environ, {"NOTIFICATION_LANGUAGE": "en"}, clear=True):

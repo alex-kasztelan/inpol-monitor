@@ -49,10 +49,12 @@ def create_app():
         except Exception:
             run_count = 0
 
+        from src.config import get_donation_url
+
         return dict(
             t=t,
             lang=lang,
-            donation_url=os.getenv("DONATION_URL", "https://buycoffee.to/inpol-monitor/"),
+            donation_url=get_donation_url(),
             run_count=run_count,
             languages=[
                 ('en', 'English'),
