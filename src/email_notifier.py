@@ -20,6 +20,12 @@ except ImportError:
     def _t(key, default=None, language=None):
         return default or key
 
+def _tn(key: str, default: str = None) -> str:
+    """Get translated string using notification language."""
+    if _USE_L10N:
+        return _t(key, default, language=os.getenv("NOTIFICATION_LANGUAGE", "en"))
+    return default or key
+
 logger = logging.getLogger(__name__)
 
 
@@ -127,7 +133,21 @@ class EmailNotifier:
             logger.error("Email configuration incomplete")
             return False
 
-        subject = f"Inpol: {t('Dashboard.ActiveCases.Title', 'Changes')} {t('Cases.Signature', 'for case')} {case_id}"
+        # Prefix subject with congratulations when status changes to 10/11/12
+        decision_ids = ('10', '11', '12')
+        has_decision = any(
+            c.get("type") == "STATUS" and c.get("new_value") in decision_ids
+            for c in changes
+        )
+        subject_base = f"Inpol: {t('Dashboard.ActiveCases.Title', 'Changes')} {t('Cases.Signature', 'for case')} {case_id}"
+        if has_decision:
+            subject = _tn(
+                "Notification.Congratulations",
+                "Congratulations!!! you have got a decision!",
+            ) + " - " + subject_base
+        else:
+            subject = subject_base
+
         body = self._format_change_email(
             account_id, case_id, case_type, person_first, changes, status
         )
@@ -160,6 +180,24 @@ class EmailNotifier:
 
         total_changes = sum(c.total_changes for c in cases)
         subject = f"Inpol: {total_changes} changes in {len(cases)} cases"
+
+        # Prefix subject with congratulations if any case has STATUS change
+        # to 10/11/12 (Decision signed) or case.status is 10/11/12
+        decision_ids = ('10', '11', '12')
+        has_decision = any(
+            getattr(c, "status", None) in decision_ids
+            or any(
+                change.type == ChangeType.STATUS and change.new_value in decision_ids
+                for change in (getattr(c, "changes", []) or [])
+            )
+            for c in cases
+        )
+
+        if has_decision:
+            subject = _tn(
+                "Notification.Congratulations",
+                "Congratulations!!! you have got a decision!",
+            ) + " - " + subject
 
         # Convert newlines to <br> for proper HTML rendering
         formatted_body = html_body.replace("\n", "<br>\n")
@@ -262,10 +300,24 @@ Accounts: {", ".join(account_logins)}
         """Format email content for case changes."""
         from src.localization import t as _t
         status_label = _t(f'Cases.States.{status}', status) if status else ""
-        
+
+        # Check if any change is a STATUS change to 10/11/12 (Decision signed)
+        decision_ids = ('10', '11', '12')
+        has_decision = any(
+            c.get("type") == "STATUS" and c.get("new_value") in decision_ids
+            for c in changes
+        )
+
+        congrats_html = ""
+        if has_decision:
+            congrats_html = _tn(
+                "Notification.Congratulations",
+                "Congratulations!!! you have got a decision!",
+            ) + "<br><br>"
+
         html_content = f"""<html>
 <body>
-<h2>Inpol Case Update</h2>
+{congrats_html}<h2>Inpol Case Update</h2>
 <p><strong>Case ID:</strong> {html.escape(case_id)}</p>
 <p><strong>Account:</strong> {html.escape(account_id)}</p>
 <p><strong>Type:</strong> {html.escape(case_type)}</p>

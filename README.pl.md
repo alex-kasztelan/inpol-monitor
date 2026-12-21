@@ -4,10 +4,12 @@ Zautomatyzowany system monitoringu polskiego portalu rządowego (inpol.mazowieck
 
 **Języki:** [English](README.md) | [Русский](README.ru.md) | [Українська](README.ua.md) | [Polski](README.pl.md)
 
-**Ważne:** Narzędzie działa w trybie tylko do odczytu. Pobiera dane spraw z rządowego portalu Inpol i nie wprowadza żadnych zmian w zapisanych tam danych.
+**Ważne:** Inpol Monitor to niezależne narzędzie do sprawdzania aktualizacji własnych spraw imigracyjnych w trybie tylko do odczytu. Instalujesz je i uruchamiasz na komputerze lub serwerze, którym samodzielnie zarządzasz, i odpowiadasz za swoje dane logowania do inPOL oraz zapisane migawki. Autor projektu udostępnia oprogramowanie. Twoja instalacja przechowuje historię spraw lokalnie i może wysyłać szczegóły spraw do wskazanych odbiorców przez Telegram lub pocztę elektroniczną.
 
 - Narzędzie odczytuje dane spraw wyłącznie z portalu `inpol.mazowieckie.pl`. Nie zmienia ani nie usuwa złożonych dokumentów i nie modyfikuje statusów spraw.
 - Wszystkie historyczne migawki danych spraw są przechowywane w SQLite jako niezmienne rekordy. Można je jedynie dodawać za pomocą operacji `INSERT`.
+
+Narzędzie służy do zwykłego monitorowania spraw z poszanowaniem regulaminu i polityki prywatności portalu. Regulamin opisuje dostęp przez przeglądarkę, a kwestia automatycznego dostępu za pomocą tego narzędzia pozostaje niejasna. Przed włączeniem automatycznych sprawdzeń zapoznaj się z aktualnym regulaminem i polityką prywatności. [Strona rejestracji inPOL](https://inpol.mazowieckie.pl/register)
 
 **Odpowiedzialne korzystanie:** 
 Używaj Inpol Monitor wyłącznie do rutynowego monitorowania spraw w trybie tylko do odczytu. Nie używaj narzędzia do atakowania portalu Inpol ani zakłócania jego działania, w tym do przeprowadzania ataków DoS lub DDoS, ani do celowego zwiększania obciążenia portalu. Nie modyfikuj narzędzia w celu dodawania, edytowania lub usuwania danych w portalu. Zachowuj odstępy między sprawdzeniami, unikaj ponawiania zapytań w krótkich odstępach i nie wysyłaj serii kilkudziesięciu lub kilkuset zapytań w krótkim czasie, na przykład w ciągu od jednej do piętnastu minut.

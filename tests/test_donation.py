@@ -85,29 +85,32 @@ class TestTelegramDonationFooter:
 
     def test_footer_appended_en(self):
         msg = self._build_change_message("en")
-        assert "https://buycoffee.to/inpol-monitor/" in msg
+        assert "buycoffee.to/inpol-monitor" in msg
         assert "If you find the tool useful" in msg
-        assert "Make a donation" in msg
+        assert 'share-button-white--en.png' in msg
+        assert 'target="_blank"' in msg
 
     def test_footer_language_pl(self):
         msg = self._build_change_message("pl")
-        assert "https://buycoffee.to/inpol-monitor/" in msg
+        assert "buycoffee.to/inpol-monitor" in msg
         assert "Jeśli uważasz" in msg  # Polish prefix
+        assert 'share-button-white--pl.png' in msg
 
     def test_footer_language_ru(self):
         msg = self._build_change_message("ru")
-        assert "https://buycoffee.to/inpol-monitor/" in msg
+        assert "buycoffee.to/inpol-monitor" in msg
         assert "инструмент" in msg  # Russian substring
 
     def test_footer_language_ua(self):
         msg = self._build_change_message("ua")
-        assert "https://buycoffee.to/inpol-monitor/" in msg
+        assert "buycoffee.to/inpol-monitor" in msg
         assert "інструмент" in msg  # Ukrainian substring
 
-    def test_footer_uses_custom_donation_url(self):
+    def test_footer_uses_custom_donation_url_ru_ua(self):
+        """RU/UA still use {url} placeholder replacement from DONATION_URL."""
         with patch.dict(
             os.environ,
-            {"NOTIFICATION_LANGUAGE": "en", "DONATION_URL": "https://donate.example.com/x"},
+            {"NOTIFICATION_LANGUAGE": "ru", "DONATION_URL": "https://donate.example.com/x"},
             clear=True,
         ):
             from src.notifier import TelegramNotifier
@@ -159,7 +162,7 @@ class TestEmailDonationFooter:
                 changes=[{"type": "status", "old_value": "1", "new_value": "2", "description": "Status"}],
                 status="2",
             )
-            assert "https://buycoffee.to/inpol-monitor/" in body
+            assert "buycoffee.to/inpol-monitor" in body
             assert "If you find the tool useful" in body
             assert "Make a donation" in body
 
@@ -182,5 +185,5 @@ class TestEmailDonationFooter:
                 error_message="boom",
                 error_type="RuntimeError",
             )
-            assert "https://buycoffee.to/inpol-monitor/" in body
-            assert "Make a donation" in body
+            assert "buycoffee.to/inpol-monitor" in body
+            assert 'share-button-white--en.png' in body

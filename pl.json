@@ -1,4 +1,4 @@
-{
+﻿{
   "Cases": {
     "Title": "Lista spraw",
     "New": "Złóż nowy wniosek",
@@ -735,7 +735,9 @@
       "ErrorType": "Typ błędu",
       "Message": "Komunikat"
     },
-    "AccessNotice": "Coś jest nie tak z dostępem do zasobu Inpol, spróbuj ponownie za 10 minut"
+    "AccessNotice": "Coś jest nie tak z dostępem do zasobu Inpol, spróbuj ponownie za 10 minut",
+    "Congratulations": "Gratulacje!!! Otrzymałeś decyzję!",
+    "RunsLabel": "Program sprawdzający został uruchomiony:"
   },
   "Web": {
     "Nav": {
@@ -799,6 +801,6 @@
   },
   "Donation": {
     "Button": "Darowizna",
-    "Footer": "Jeśli uważasz, że narzędzie jest przydatne, rozważ wsparcie jego dalszego rozwoju. Mile widziane są wszelkie pomysły i sugestie dotyczące udoskonalenia rozwiązania. Wsparcie dla rozwoju tego narzędzia jest bardzo doceniane - <a href='{url}'>Ofiarować</a>"
+    "Footer": "Jeśli uważasz, że narzędzie jest przydatne, rozważ wsparcie jego dalszego rozwoju. Mile widziane są wszelkie pomysły i sugestie dotyczące udoskonalenia rozwiązania. Wsparcie dla rozwoju tego narzędzia jest bardzo doceniane - <a href=\"https://buycoffee.to/inpol-monitor\" target=\"_blank\"><img src=\"https://buycoffee.to/static/img/share/share-button-white--pl.png\" style=\"width: 117px; height: 30px\" alt=\"Postaw kawę dla inpol-monitor na buycoffee.to\"></a>"
   }
 }
