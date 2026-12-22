@@ -537,7 +537,9 @@ class TelegramNotifier(ChangeNotifier):
             logger.info(f"Email enabled, sending combined email for {len(self._cases_to_notify)} cases")
 
             # Build combined email content (same format as Telegram)
-            html_body = self._build_single_message(self._cases_to_notify)
+            html_body = self._build_single_message(
+                self._cases_to_notify, include_donation_footer=False
+            )
 
             # Collect account logins for email
             account_logins = []
@@ -994,7 +996,9 @@ class TelegramNotifier(ChangeNotifier):
             messages.append(current)
         return messages
 
-    def _build_single_message(self, cases: List[CaseInfo]) -> str:
+    def _build_single_message(
+        self, cases: List[CaseInfo], include_donation_footer: bool = True
+    ) -> str:
         """Build a single combined notification message for all cases.
 
         Args:
@@ -1012,7 +1016,9 @@ class TelegramNotifier(ChangeNotifier):
             prefix, change_lines = _case_detail_components(case)
             message += prefix + "".join(change_lines) + "\n"
 
-        return _append_donation_footer(message)
+        if include_donation_footer:
+            return _append_donation_footer(message)
+        return message
 
     def _build_error_message(self, account_id: str, case_id: str, error: Exception, error_type: str) -> str:
         """Build plain text error notification message.

@@ -205,12 +205,14 @@ class TestTelegramNotifier:
         assert "Case ID: case2" in telegram_messages[1]
         assert len(notifier.bot._messages) == 2
         assert [sent["text"] for sent in notifier.bot._messages] == telegram_messages
+        assert all("<img" not in message for message in telegram_messages)
+        assert any('href="https://buycoffee.to/inpol-monitor/"' in message for message in telegram_messages)
 
         notifier.email_notifier.send_combined_notification.assert_called_once()
         email_body = notifier.email_notifier.send_combined_notification.call_args.kwargs["html_body"]
         assert "Case ID: case1" in email_body
         assert "Case ID: case2" in email_body
-        assert "Buy a coffee for inpol-monitor at buycoffee.to" in email_body
+        assert "Buy a coffee for inpol-monitor at buycoffee.to" not in email_body
         assert _telegram_text_length(email_body) > 4000
 
     def test_oversized_case_details_split_only_between_change_entries(self):

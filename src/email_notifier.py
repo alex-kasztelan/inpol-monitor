@@ -46,11 +46,12 @@ def _get_donation_footer_html() -> str:
     donation_url = get_donation_url()
     if _USE_L10N:
         footer_text = _t(
-            "Donation.Footer",
+            "Donation.EmailFooter",
             "If you find the tool useful, please consider contributing to its further improvement. "
             "I welcome any ideas or suggestions for enhancing the solution. "
             "Your support for the development of this tool is greatly appreciated - "
-            "<a href='{url}'>Make a donation</a>",
+            "<a href='{url}'><img src='https://buycoffee.to/static/img/share/share-button-white--en.png' "
+            "style='width: 135px; height: 30px' alt='Make a donation'></a>",
             language=_get_notification_language(),
         )
     else:
@@ -58,7 +59,8 @@ def _get_donation_footer_html() -> str:
             "If you find the tool useful, please consider contributing to its further improvement. "
             "I welcome any ideas or suggestions for enhancing the solution. "
             "Your support for the development of this tool is greatly appreciated - "
-            "<a href='{url}'>Make a donation</a>"
+            "<a href='{url}'><img src='https://buycoffee.to/static/img/share/share-button-white--en.png' "
+            "style='width: 135px; height: 30px' alt='Make a donation'></a>"
         )
     return "<hr><p style=\"color: #666; font-size: 12px;\">" + footer_text.replace("{url}", donation_url) + "</p>"
 
@@ -205,6 +207,7 @@ class EmailNotifier:
 <div style="background-color: white; padding: 20px; border-radius: 8px;">
 {formatted_body}
 </div>
+{_get_donation_footer_html()}
 <hr>
 <p style="color: #666; font-size: 12px;">
 Sent by Inpol Monitor<br>

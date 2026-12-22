@@ -42,6 +42,7 @@ class TestDonationL10n:
             assert "Donation" in data, f"{lang}.json missing Donation key"
             assert "Button" in data["Donation"], f"{lang}.json missing Donation.Button"
             assert "Footer" in data["Donation"], f"{lang}.json missing Donation.Footer"
+            assert "EmailFooter" in data["Donation"], f"{lang}.json missing Donation.EmailFooter"
             assert data["Donation"]["Button"].strip(), f"{lang}.json Donation.Button is empty"
             assert "{url}" in data["Donation"]["Footer"], f"{lang}.json Donation.Footer missing placeholder"
             # Footer should contain a hyperlink (link text is localized per language)
@@ -51,6 +52,10 @@ class TestDonationL10n:
             assert "<img" not in footer, f"{lang}.json Donation.Footer must not contain image markup"
             assert "target=" not in footer, f"{lang}.json Donation.Footer must not contain target attribute"
             assert "style=" not in footer, f"{lang}.json Donation.Footer must not contain inline styles"
+            email_footer = data["Donation"]["EmailFooter"]
+            assert "{url}" in email_footer
+            assert '<a href="{url}"' in email_footer
+            assert "<img src=\"https://buycoffee.to/static/img/share/share-button-white--" in email_footer
 
 
 # ---------------------------------------------------------------------------
@@ -168,7 +173,9 @@ class TestEmailDonationFooter:
             )
             assert "buycoffee.to/inpol-monitor" in body
             assert "If you find the tool useful" in body
-            assert ">Buy a coffee for inpol-monitor at buycoffee.to</a>" in body
+            assert 'href="https://buycoffee.to/inpol-monitor/"' in body
+            assert 'src="https://buycoffee.to/static/img/share/share-button-white--en.png"' in body
+            assert 'alt="Buy a coffee for inpol-monitor at buycoffee.to"' in body
 
     def test_error_email_has_footer(self):
         with patch.dict(os.environ, {"NOTIFICATION_LANGUAGE": "en"}, clear=True):
@@ -190,4 +197,24 @@ class TestEmailDonationFooter:
                 error_type="RuntimeError",
             )
             assert "buycoffee.to/inpol-monitor" in body
-            assert ">Buy a coffee for inpol-monitor at buycoffee.to</a>" in body
+            assert 'src="https://buycoffee.to/static/img/share/share-button-white--en.png"' in body
+
+    def test_combined_email_appends_email_image_footer(self):
+        from src.email_notifier import EmailNotifier
+
+        notifier = EmailNotifier({
+            "host": "smtp.example.com",
+            "username": "u",
+            "password": "p",
+            "from_addr": "from@example.com",
+            "to_addr": "to@example.com",
+        })
+        captured = {}
+        notifier._send_email = lambda subject, body: captured.update(
+            subject=subject, body=body
+        ) or True
+
+        assert notifier.send_combined_notification([], [], "Combined notification")
+        assert "Combined notification" in captured["body"]
+        assert 'href="https://buycoffee.to/inpol-monitor/"' in captured["body"]
+        assert 'src="https://buycoffee.to/static/img/share/share-button-white--en.png"' in captured["body"]

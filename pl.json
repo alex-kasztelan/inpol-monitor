@@ -801,6 +801,7 @@
   },
   "Donation": {
     "Button": "Darowizna",
-    "Footer": "Jeśli uważasz, że narzędzie jest przydatne, rozważ wsparcie jego dalszego rozwoju. Mile widziane są wszelkie pomysły i sugestie dotyczące udoskonalenia rozwiązania. Wsparcie dla rozwoju tego narzędzia jest bardzo doceniane - <a href=\"{url}\">Postaw kawę dla inpol-monitor na buycoffee.to</a>"
+    "Footer": "Jeśli uważasz, że narzędzie jest przydatne, rozważ wsparcie jego dalszego rozwoju. Mile widziane są wszelkie pomysły i sugestie dotyczące udoskonalenia rozwiązania. Wsparcie dla rozwoju tego narzędzia jest bardzo doceniane - <a href=\"{url}\">Postaw kawę dla inpol-monitor na buycoffee.to</a>",
+    "EmailFooter": "Jeśli uważasz, że narzędzie jest przydatne, rozważ wsparcie jego dalszego rozwoju. Mile widziane są wszelkie pomysły i sugestie dotyczące udoskonalenia rozwiązania. Wsparcie dla rozwoju tego narzędzia jest bardzo doceniane - <a href=\"{url}\" target=\"_blank\"><img src=\"https://buycoffee.to/static/img/share/share-button-white--pl.png\" style=\"width: 117px; height: 30px\" alt=\"Postaw kawę dla inpol-monitor na buycoffee.to\"></a>"
   }
 }
