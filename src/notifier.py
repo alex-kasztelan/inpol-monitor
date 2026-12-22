@@ -71,7 +71,8 @@ def _get_donation_footer() -> str:
         "Your support for the development of this tool is greatly appreciated - "
         "<a href='{url}'>Make a donation</a>",
     )
-    return "\n\n" + footer_text.replace("{url}", donation_url)
+    footer = "\n\n" + footer_text.replace("{url}", donation_url)
+    return footer + "\nContact the developer: inpol.monitor@gmail.com"
 
 
 def _append_donation_footer(message: str) -> str:

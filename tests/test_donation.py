@@ -97,6 +97,7 @@ class TestTelegramDonationFooter:
         assert "buycoffee.to/inpol-monitor" in msg
         assert "If you find the tool useful" in msg
         assert ">Buy a coffee for inpol-monitor at buycoffee.to</a>" in msg
+        assert "Contact the developer: inpol.monitor@gmail.com" in msg
         assert "<img" not in msg
 
     def test_footer_language_pl(self):
@@ -176,6 +177,7 @@ class TestEmailDonationFooter:
             assert 'href="https://buycoffee.to/inpol-monitor/"' in body
             assert 'src="https://buycoffee.to/static/img/share/share-button-white--en.png"' in body
             assert 'alt="Buy a coffee for inpol-monitor at buycoffee.to"' in body
+            assert 'href="mailto:inpol.monitor@gmail.com"' in body
 
     def test_error_email_has_footer(self):
         with patch.dict(os.environ, {"NOTIFICATION_LANGUAGE": "en"}, clear=True):
@@ -218,3 +220,5 @@ class TestEmailDonationFooter:
         assert "Combined notification" in captured["body"]
         assert 'href="https://buycoffee.to/inpol-monitor/"' in captured["body"]
         assert 'src="https://buycoffee.to/static/img/share/share-button-white--en.png"' in captured["body"]
+        assert 'href="mailto:inpol.monitor@gmail.com"' in captured["body"]
+        assert "Accounts:" not in captured["body"]
