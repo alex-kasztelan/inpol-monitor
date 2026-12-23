@@ -180,7 +180,7 @@ See [SCHEDULING.md](SCHEDULING.md) for the full setup, management, and removal g
 
 ## Support
 
-If you would like assistance in setting up the solution on your devices, please send a request to `inpol.monitor@gmail.com` with details about your use case. We would be happy to help you with the configuration and setup!
+If you would like assistance in setting up the solution on your devices, please send a request to [inpol.monitor@gmail.com](mailto:inpol.monitor@gmail.com) with details about your use case. We would be happy to help you with the configuration and setup!
 
 ## Project Structure
 

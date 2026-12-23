@@ -181,7 +181,7 @@ Pełny przewodnik konfiguracji, zarządzania i usuwania znajdziesz w [SCHEDULING
 
    ## Wsparcie
 
-   Jeśli chcesz pomóc w uruchomieniu rozwiązania na swoim serwisie, wyślij prośbę na adres `inpol.monitor@gmail.com` z informacjami o swoim przypadku użycia. Chętnie pomożemy Ci z konfiguracją i uruchomieniem!
+   Jeśli chcesz pomóc w uruchomieniu rozwiązania na swoim serwisie, wyślij prośbę na adres [inpol.monitor@gmail.com](mailto:inpol.monitor@gmail.com) z informacjami o swoim przypadku użycia. Chętnie pomożemy Ci z konfiguracją i uruchomieniem!
 
 ## Struktura projektu
 
