@@ -62,7 +62,13 @@ def _get_donation_footer_html() -> str:
             "<a href='{url}'><img src='https://buycoffee.to/static/img/share/share-button-white--en.png' "
             "style='width: 135px; height: 30px' alt='Make a donation'></a>"
         )
-    return "<hr><p style=\"color: #666; font-size: 12px;\">" + footer_text.replace("{url}", donation_url) + "</p>"
+    footer_html = footer_text.replace("{url}", donation_url)
+    developer_email = "inpol.monitor@gmail.com"
+    footer_html += (
+        '<br>Contact the developer: '
+        f'<a href="mailto:{developer_email}">{developer_email}</a>'
+    )
+    return "<hr><p style=\"color: #666; font-size: 12px;\">" + footer_html + "</p>"
 
 
 def t(key, default=None):
@@ -161,7 +167,8 @@ class EmailNotifier:
         """Send combined email notification for multiple cases.
 
         Args:
-            account_logins: List of account login emails
+            account_logins: Deprecated compatibility argument; account logins are not
+                included in notification footers
             cases: List of case info objects
             html_body: Pre-built HTML content (same as Telegram format)
 
@@ -210,8 +217,7 @@ class EmailNotifier:
 {_get_donation_footer_html()}
 <hr>
 <p style="color: #666; font-size: 12px;">
-Sent by Inpol Monitor<br>
-Accounts: {", ".join(account_logins)}
+Sent by Inpol Monitor
 </p>
 </div>
 </body>
