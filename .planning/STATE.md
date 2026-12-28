@@ -3,7 +3,7 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: complete
-last_updated: "2026-12-21T18:47:00Z"
+last_updated: "2026-12-25T18:47:00Z"
 progress:
   total_phases: 14
   completed_phases: 14
@@ -18,7 +18,7 @@ progress:
 
 **Core Value**: Reliable, timely detection of any changes to immigration case statuses, documents, questions, or deadlines — so the user never misses an important update.
 
-**Current Focus**: Post-completion Phase 05 enhancement — Telegram message chunking
+**Current Focus**: Post-completion notification enhancements — Telegram message chunking (D-36), channel-specific donation footers (D-37), developer contact in footers (D-38), support mailto links in README
 
 ## Current Position
 
@@ -27,7 +27,7 @@ Plan: 1 of 1
 **Milestone**: M1 (Initial Development)
 **Phase**: complete
 **Plan**: complete
-**Status**: All 14 phases complete — Core functionality delivered including web UI, comparison, field-level question diff, donation support, and rate-limited run guard
+**Status**: All 14 phases complete — Core functionality delivered including web UI, comparison, field-level question diff, donation support, and rate-limited run guard; post-completion enhancements: Telegram notification chunking at 4,000 UTF-16 units, channel-specific donation footers (text-only for Telegram, BuyCoffee image badge for email), developer contact mailto/plain links in footers, README support mailto links
 
 ## Recent Fixes (Apr 2026)
 
@@ -40,6 +40,9 @@ Plan: 1 of 1
 - Phase 12 (enhanced-question-comparison): field-level diff detection, all 7 question fields rendered in UI with localization keys
 - Phase 13 (donation-support): DONATION_URL setting, localized donation footer on every Telegram/email notification, Donate button in web navbar
 - Phase 14 (pre-auth-cooldown): sync-window guard before authentication (checkpoint on first successful auth, SQLite meta), localized access notice on blocked runs
+- Phase 05 enhancement (D-36): Telegram long-change notifications chunked at 4,000 rendered-text UTF-16 units; email remains one full message
+- D-37: Telegram donation footer text-only hyperlink; email notification footer uses localized BuyCoffee image badge
+- D-38: Developer contact (inpol.monitor@gmail.com) added to combined email footers below donation footer; plain address in Telegram footers
 
 ## Progress
 
@@ -50,7 +53,7 @@ Phase Progress: [█████████████████████
 ## Test Summary
 
 ```
-============================= 223 passed, 2 failed, 9 errors in 3.71s =============================
+============================= 235 passed in 3.29s =============================
 ```
 
 The latest full-suite failures are outside this notification change: two
@@ -106,7 +109,10 @@ because `sampleCase.json` is missing. Focused notification regression tests:
 | D-32 (Phase 10): Lazy email init | Email notifier init with error handling |
 | D-33 (Phase 13): Donation footer text localized per NOTIFICATION_LANGUAGE; DONATION_URL setting with {url} placeholder substitution | Notification footer language follows setting; link text localized |
 | D-34 (Phase 14): Cooldown keyed to first successful authentication, checkpoint written mid-loop pre-scrape in SQLite meta; interval hidden by light obfuscation only | Blocked runs never authenticate; case outcomes cannot affect the window; see adr/2026-12-15 |
-| D-36 (Phase 05 enhancement): Telegram change notifications target 4,000 rendered-text UTF-16 units, split only between summary entries or whole change entries; footer remains atomic; email remains one full message | Implemented and verified; see adr/2026-12-21/D-36-telegram-message-chunking.md |
+| D-36 (Phase 05): Telegram change notifications chunked at 4,000 rendered-text UTF-16 units; email message remains one complete message; Telegram footer text-only donation link; email footer uses localized image badge |
+| D-36 (Phase 05): Telegram change notifications chunked at 4,000 rendered-text UTF-16 units; email message remains one full message |
+| D-37: Telegram donation footer text-only hyperlink; email notification footer localized BuyCoffee image badge |
+| D-38: Developer contact (inpol.monitor@gmail.com) below donation footer in combined email footers (mailto link); plain address in Telegram footers |
 
 ## Completed Deliverables
 

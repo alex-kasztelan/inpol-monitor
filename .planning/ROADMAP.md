@@ -382,7 +382,7 @@
 | Phase 13: Donation Support | Complete | 10 tests | Donation URL setting, localized footer, web Donate button |
 | Phase 14: Pre-Auth Cooldown Guard | Complete | 17 tests | Sync-window guard before authentication, checkpoint on first successful auth |
 
-**Total: 210 tests passing**
+**Total: 235 tests passing**
 
 ---
 
