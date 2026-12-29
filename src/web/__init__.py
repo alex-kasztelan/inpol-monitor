@@ -49,6 +49,14 @@ def create_app():
         except Exception:
             run_count = 0
 
+        # Read application version from data/version.txt (written by orchestrator/git)
+        version = "unknown"
+        try:
+            with open("data/version.txt", "r") as f:
+                version = f.read().strip()
+        except Exception:
+            version = "unknown"
+
         from src.config import get_donation_url
 
         return dict(
@@ -56,6 +64,7 @@ def create_app():
             lang=lang,
             donation_url=get_donation_url(),
             run_count=run_count,
+            version=version,
             languages=[
                 ('en', 'English'),
                 ('pl', 'Polski'),

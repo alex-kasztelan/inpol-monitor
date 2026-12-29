@@ -65,6 +65,31 @@ def _increment_run_count(storage) -> None:
     storage.set_meta(_RUNS_KEY, str(count + 1))
 
 
+def _update_version_file() -> None:
+    """Persist the current git short commit hash to data/version.txt.
+
+    Keeps the deployed application version in sync with the source tree on
+    every successful orchestrator run.  Falls back gracefully when git isn't
+    available or the repository has no short hash (e.g. a fresh clone or
+    detached HEAD).  The resulting ``data/version.txt`` is then read by
+    ``src/web/__init__.py`` and displayed in the footer via
+    ``{{ version }}``.
+    """
+    try:
+        import subprocess
+        rev = subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"], cwd=os.getcwd()
+        ).decode().strip()
+        if rev:
+            os.makedirs("data", exist_ok=True)
+            with open("data/version.txt", "w") as f:
+                f.write(rev)
+    except Exception:
+        # git unavailable or no short hash — keep existing version file
+        # so the footer does not disappear on a fresh clone
+        pass
+
+
 def run_check():
     """Run a complete monitoring check cycle.
 

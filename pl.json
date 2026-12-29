@@ -1,4 +1,4 @@
-﻿{
+{
   "Cases": {
     "Title": "Lista spraw",
     "New": "Złóż nowy wniosek",
@@ -737,7 +737,8 @@
     },
     "AccessNotice": "Coś jest nie tak z dostępem do zasobu Inpol, spróbuj ponownie za 10 minut",
     "Congratulations": "Gratulacje!!! Otrzymałeś decyzję!",
-    "RunsLabel": "Program sprawdzający został uruchomiony:"
+    "RunsLabel": "Program sprawdzający został uruchomiony:",
+    "VersionLabel": "Wersja"
   },
   "Web": {
     "Nav": {
