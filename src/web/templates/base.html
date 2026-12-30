@@ -63,7 +63,8 @@
 
         {% block content %}{% endblock %}
     <footer class="text-center mt-5 mb-3 text-muted">
-      {{ t('Notification.RunsLabel', 'Orchestrator runs:') }} {{ run_count or 0 }}
+      {{ t('Notification.VersionLabel', 'Version') }} {{ version }}
+      <div>{{ t('Notification.RunsLabel', 'Orchestrator runs:') }} {{ run_count or 0 }}</div>
     </footer>
     </div>
 

@@ -1,4 +1,4 @@
-﻿{
+{
   "Cases": {
     "Title": "Case list",
     "New": "Submit a new application",
@@ -746,7 +746,8 @@
     },
     "AccessNotice": "Something is wrong with accessing the Inpol resource, please try in 10 minutes again",
     "Congratulations": "Congratulations!!! you have got a decision!",
-    "RunsLabel": "Orchestrator runs:"
+    "RunsLabel": "Orchestrator runs:",
+    "VersionLabel": "Version"
   },
   "Web": {
     "Nav": {
