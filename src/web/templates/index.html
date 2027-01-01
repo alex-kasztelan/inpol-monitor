@@ -206,7 +206,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                class="form-check-input snapshot-checkbox">
                     </td>
                     <td>{{ snapshot.id }}</td>
-                    <td>{{ snapshot.timestamp.astimezone().strftime('%Y-%b-%d %H:%M') if snapshot.timestamp else 'N/A' }}</td>
+                    <td>{{ snapshot.timestamp.astimezone().strftime(datetime_format) if snapshot.timestamp else 'N/A' }}</td>
                     <td>{{ snapshot.account_id }}</td>
                     <td><strong>{{ snapshot.case_id }}</strong></td>
                     <td>{{ snapshot.endpoint_type }}</td>

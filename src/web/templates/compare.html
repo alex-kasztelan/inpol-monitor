@@ -35,14 +35,14 @@
             <div class="col-md-6">
                 <h6 class="text-muted">{{ t('Web.Compare.Earlier', 'Earlier Snapshot') }}</h6>
                 <p><strong>ID:</strong> {{ snapshot1.id }}<br>
-                <strong>{{ t('Web.Table.Timestamp', 'Timestamp') }}:</strong> {{ snapshot1.timestamp.astimezone().strftime('%Y-%b-%d %H:%M') if snapshot1.timestamp else 'N/A' }}<br>
+                <strong>{{ t('Web.Table.Timestamp', 'Timestamp') }}:</strong> {{ snapshot1.timestamp.astimezone().strftime(datetime_format) if snapshot1.timestamp else 'N/A' }}<br>
                 <strong>{{ t('Web.Table.Account', 'Account') }}:</strong> {{ snapshot1.account_id }}<br>
                 <strong>{{ t('Web.Table.Endpoint', 'Source') }}:</strong> {{ snapshot1.endpoint_type }}</p>
             </div>
             <div class="col-md-6">
                 <h6 class="text-muted">{{ t('Web.Compare.Later', 'Later Snapshot') }}</h6>
                 <p><strong>ID:</strong> {{ snapshot2.id }}<br>
-                <strong>{{ t('Web.Table.Timestamp', 'Timestamp') }}:</strong> {{ snapshot2.timestamp.astimezone().strftime('%Y-%b-%d %H:%M') if snapshot2.timestamp else 'N/A' }}<br>
+                <strong>{{ t('Web.Table.Timestamp', 'Timestamp') }}:</strong> {{ snapshot2.timestamp.astimezone().strftime(datetime_format) if snapshot2.timestamp else 'N/A' }}<br>
                 <strong>{{ t('Web.Table.Account', 'Account') }}:</strong> {{ snapshot2.account_id }}<br>
                 <strong>{{ t('Web.Table.Endpoint', 'Source') }}:</strong> {{ snapshot2.endpoint_type }}</p>
             </div>

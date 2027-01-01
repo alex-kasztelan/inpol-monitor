@@ -243,6 +243,48 @@ def get_donation_url() -> str:
     return _DONATION_URL
 
 
+def get_datetime_format() -> str:
+    """Get datetime format from environment variable.
+
+    Returns:
+        Datetime format string. Defaults to ``%Y-%m-%d %H:%M:%S`` (YYYY-MM-DD HH:mm:ss).
+    """
+    return os.getenv("DATETIME_FORMAT", "%Y-%m-%d %H:%M:%S")
+
+
+def format_datetime(value, fmt: str = None) -> str:
+    """Format a datetime value using the configured datetime format.
+
+    Args:
+        value: datetime value (or ISO string), may be None
+        fmt: optional override format; defaults to get_datetime_format()
+
+    Returns:
+        Formatted string, or "" for missing values; falls back to str(value)
+        for non-datetime/non-ISO inputs.
+    """
+    from datetime import datetime, timezone
+
+    if not value:
+        return ""
+    if isinstance(value, datetime):
+        if value.tzinfo is None:
+            value = value.replace(tzinfo=timezone.utc)
+        local = value.astimezone()
+        return local.strftime(fmt or get_datetime_format())
+    if isinstance(value, str):
+        # Try parsing ISO format strings
+        try:
+            dt = datetime.fromisoformat(value.replace('Z', '+00:00'))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            local = dt.astimezone()
+            return local.strftime(fmt or get_datetime_format())
+        except (ValueError, AttributeError):
+            return value
+    return str(value)
+
+
 def get_sync_window() -> int:
     """Return the session sync window in seconds.
 

@@ -6,6 +6,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 from src.storage import SnapshotRepository
 from src.web.auth import verify_credentials, login_required, login_user, logout_user
 from src.localization import t as _t
+from src.config import get_datetime_format
 
 bp = Blueprint('web', __name__)
 repo = SnapshotRepository("data/snapshots.db")
@@ -124,7 +125,7 @@ def index():
     for case_label in case_labels:
         case_label["accounts"] = repo.get_account_ids_for_case(case_label["case_id"])
     
-    return render_template('index.html', 
+    return render_template('index.html',
                          snapshots=snapshots,
                          case_id=case_id,
                          start_date=start_date,
@@ -137,7 +138,8 @@ def index():
                          account_ids=account_ids,
                          endpoint_types=endpoint_types,
                          case_labels=case_labels,
-                         account_cases=account_cases)
+                         account_cases=account_cases,
+                         datetime_format=get_datetime_format())
 
 
 @bp.route('/login', methods=['GET', 'POST'])
@@ -249,7 +251,8 @@ def compare():
                          snapshot1=earlier,
                          snapshot2=later,
                          comparison=comparison,
-                         case_id=s1.case_id)
+                         case_id=s1.case_id,
+                         datetime_format=get_datetime_format())
 
 
 def build_comparison(s1, s2):
@@ -265,13 +268,14 @@ def build_comparison(s1, s2):
     from datetime import datetime, timezone
     
     def format_dt(value):
+        from src.config import get_datetime_format
         if not value:
             return ""
         if isinstance(value, datetime):
             if value.tzinfo is None:
                 value = value.replace(tzinfo=timezone.utc)
             local = value.astimezone()
-            return local.strftime("%Y-%b-%d %H:%M")
+            return local.strftime(get_datetime_format())
         return str(value)
     
     comparison = []

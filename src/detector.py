@@ -12,6 +12,7 @@ from typing import Optional, List
 
 from src.models import Snapshot, Change, ChangeType, QUESTION_TITLES, QUESTION_STATUSES, STATUSES
 from src.storage import SnapshotRepository
+from src.config import get_datetime_format, format_datetime
 
 logger = logging.getLogger(__name__)
 
@@ -159,33 +160,39 @@ class DateDetector(BaseDetector):
         old_dec = old_parsed.get("decision_date")
         new_dec = new_parsed.get("decision_date")
         if old_dec != new_dec:
+            old_fmt = format_datetime(old_dec)
+            new_fmt = format_datetime(new_dec)
             changes.append(Change(
                 type=ChangeType.DECISION_DATE_CHANGE,
                 old_value=old_dec,
                 new_value=new_dec,
-                description=f"Decision date changed from {old_dec} to {new_dec}"
+                description=f"Decision date changed from {old_fmt} to {new_fmt}"
             ))
 
         # Submit date
         old_sub = old_parsed.get("submit_date")
         new_sub = new_parsed.get("submit_date")
         if old_sub != new_sub:
+            old_fmt = format_datetime(old_sub)
+            new_fmt = format_datetime(new_sub)
             changes.append(Change(
                 type=ChangeType.SUBMIT_DATE_CHANGE,
                 old_value=old_sub,
                 new_value=new_sub,
-                description=f"Submit date changed from {old_sub} to {new_sub}"
+                description=f"Submit date changed from {old_fmt} to {new_fmt}"
             ))
 
         # Updated at
         old_upd = old_parsed.get("updated_at")
         new_upd = new_parsed.get("updated_at")
         if old_upd != new_upd:
+            old_fmt = format_datetime(old_upd)
+            new_fmt = format_datetime(new_upd)
             changes.append(Change(
                 type=ChangeType.UPDATED_AT_CHANGE,
                 old_value=old_upd,
                 new_value=new_upd,
-                description=f"Updated at changed from {old_upd} to {new_upd}"
+                description=f"Updated at changed from {old_fmt} to {new_fmt}"
             ))
 
         return changes
@@ -297,7 +304,7 @@ class QuestionsEndpointDetector(BaseDetector):
                 try:
                     from datetime import datetime
                     sent_dt = datetime.fromisoformat(sent_time.replace('Z', '+00:00'))
-                    sent_formatted = sent_dt.strftime("%Y-%b-%d %H:%M")
+                    sent_formatted = sent_dt.strftime(get_datetime_format())
                 except:
                     sent_formatted = sent_time
             else:

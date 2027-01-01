@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from dotenv import load_dotenv
 from src.models import Change, ChangeType
 from src.storage import SnapshotRepository
-from src.config import get_email_enabled, get_smtp_config, get_authorized_telegram_users, get_donation_url
+from src.config import get_email_enabled, get_smtp_config, get_authorized_telegram_users, get_donation_url, get_datetime_format
 from src.email_notifier import EmailNotifier
 
 try:
@@ -140,7 +140,7 @@ def _format_notification_datetime(value) -> str:
         if value.tzinfo is None:
             value = value.replace(tzinfo=timezone.utc)
         local = value.astimezone()
-        return local.strftime("%Y-%b-%d %H:%M")
+        return local.strftime(get_datetime_format())
     return str(value)
 
 
@@ -820,7 +820,7 @@ class TelegramNotifier(ChangeNotifier):
             if not value:
                 return ""
             if isinstance(value, datetime):
-                return value.strftime("%Y-%b-%d %H:%M")
+                return value.strftime(get_datetime_format())
             return str(value)
         
         case_type_html = f"<b>{case_type}</b>" if case_type else ""
